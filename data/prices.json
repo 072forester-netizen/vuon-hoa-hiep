@@ -1,0 +1,281 @@
+{
+ "note": "Chép từ bảng Mô hình nông nghiệp Hòa Hiệp (prices.json, pepper.json; tổng hợp 05/12/2026 16:07). Mỗi dòng có ngày áp dụng và nguồn.",
+ "pepper": [
+  [
+   "2026-08-04",
+   138000
+  ],
+  [
+   "2026-09-04",
+   135000
+  ],
+  [
+   "2026-10-04",
+   137000
+  ],
+  [
+   "2026-10-29",
+   137500
+  ],
+  [
+   "2026-11-04",
+   134500
+  ],
+  [
+   "2026-11-25",
+   125500
+  ],
+  [
+   "2026-11-26",
+   122500
+  ],
+  [
+   "2026-11-28",
+   122500
+  ],
+  [
+   "2026-11-30",
+   123500
+  ],
+  [
+   "2026-12-01",
+   124000
+  ],
+  [
+   "2026-12-07",
+   129000
+  ]
+ ],
+ "pepper_src": {
+  "name": "giatieu.com",
+  "url": "https://giatieu.com/gia-tieu-hom-nay/"
+ },
+ "rows": [
+  {
+   "id": "tieu",
+   "group": "Nông sản",
+   "item": "Hồ tiêu xô",
+   "where": "Bà Rịa–Vũng Tàu",
+   "low": 129000,
+   "high": 129000,
+   "unit": "đ/kg",
+   "date": "2026-12-07",
+   "change": "+2.500",
+   "source": "giatieu.com",
+   "url": "https://giatieu.com/gia-tieu-hom-nay/"
+  },
+  {
+   "id": "tieu_gl",
+   "group": "Nông sản",
+   "item": "Hồ tiêu xô",
+   "where": "Gia Lai",
+   "low": 127500,
+   "high": 127500,
+   "unit": "đ/kg",
+   "date": "2026-12-07",
+   "change": "+2.000",
+   "source": "giatieu.com",
+   "url": "https://giatieu.com/gia-tieu-hom-nay/"
+  },
+  {
+   "id": "tieu_dl",
+   "group": "Nông sản",
+   "item": "Hồ tiêu xô",
+   "where": "Đắk Lắk",
+   "low": 130000,
+   "high": 130000,
+   "unit": "đ/kg",
+   "date": "2026-12-07",
+   "change": "không đổi",
+   "source": "giatieu.com",
+   "url": "https://giatieu.com/gia-tieu-hom-nay/"
+  },
+  {
+   "id": "tieu_bp",
+   "group": "Nông sản",
+   "item": "Hồ tiêu xô",
+   "where": "Bình Phước",
+   "low": 127500,
+   "high": 127500,
+   "unit": "đ/kg",
+   "date": "2026-12-07",
+   "change": "+2.000",
+   "source": "giatieu.com",
+   "url": "https://giatieu.com/gia-tieu-hom-nay/"
+  },
+  {
+   "id": "tieu_dn",
+   "group": "Nông sản",
+   "item": "Hồ tiêu xô",
+   "where": "Đắk Nông",
+   "low": 130000,
+   "high": 130000,
+   "unit": "đ/kg",
+   "date": "2026-12-07",
+   "change": "+2.000",
+   "source": "giatieu.com",
+   "url": "https://giatieu.com/gia-tieu-hom-nay/"
+  },
+  {
+   "group": "Nông sản",
+   "where": "Đông Nam Bộ",
+   "unit": "đ/kg",
+   "date": "2026-11-11",
+   "change": "không đổi",
+   "source": "VietnamBiz (bảng giasaurieng.net)",
+   "url": "https://vietnambiz.vn/gia-sau-rieng-hom-nay-1111-thi-truong-chua-co-bien-dong-moi-nang-cao-nang-luc-khuyen-nong-vien-trong-huong-dan-canh-tac-sau-rieng-ben-vung-202611119223906.htm",
+   "id": "srd_thai",
+   "item": "Sầu riêng Thái, đẹp lựa",
+   "low": 94000,
+   "high": 95000
+  },
+  {
+   "group": "Nông sản",
+   "where": "Đông Nam Bộ",
+   "unit": "đ/kg",
+   "date": "2026-11-11",
+   "change": "không đổi",
+   "source": "VietnamBiz (bảng giasaurieng.net)",
+   "url": "https://vietnambiz.vn/gia-sau-rieng-hom-nay-1111-thi-truong-chua-co-bien-dong-moi-nang-cao-nang-luc-khuyen-nong-vien-trong-huong-dan-canh-tac-sau-rieng-ben-vung-202611119223906.htm",
+   "id": "srd_thai_xo",
+   "item": "Sầu riêng Thái, hàng xô",
+   "low": 75000,
+   "high": 77000,
+   "note": "Giá thương lái mua xô tại vườn; dùng mặc định cho Thu chi 10 năm."
+  },
+  {
+   "group": "Nông sản",
+   "where": "Đông Nam Bộ",
+   "unit": "đ/kg",
+   "date": "2026-11-11",
+   "change": "không đổi",
+   "source": "VietnamBiz (bảng giasaurieng.net)",
+   "url": "https://vietnambiz.vn/gia-sau-rieng-hom-nay-1111-thi-truong-chua-co-bien-dong-moi-nang-cao-nang-luc-khuyen-nong-vien-trong-huong-dan-canh-tac-sau-rieng-ben-vung-202611119223906.htm",
+   "id": "srd_ri6",
+   "item": "Sầu riêng Ri6, đẹp lựa",
+   "low": 48000,
+   "high": 65000
+  },
+  {
+   "group": "Nông sản",
+   "where": "Đông Nam Bộ",
+   "unit": "đ/kg",
+   "date": "2026-11-11",
+   "change": "không đổi",
+   "source": "VietnamBiz (bảng giasaurieng.net)",
+   "url": "https://vietnambiz.vn/gia-sau-rieng-hom-nay-1111-thi-truong-chua-co-bien-dong-moi-nang-cao-nang-luc-khuyen-nong-vien-trong-huong-dan-canh-tac-sau-rieng-ben-vung-202611119223906.htm",
+   "id": "srd_ri6_xo",
+   "item": "Sầu riêng Ri6, hàng xô",
+   "low": 48000,
+   "high": 50000
+  },
+  {
+   "id": "sr_thai",
+   "group": "Nông sản",
+   "item": "Sầu riêng Thái (Monthong)",
+   "where": "Đồng Tháp, nghịch vụ",
+   "low": 80000,
+   "high": 95000,
+   "unit": "đ/kg",
+   "date": "2026-12-01",
+   "change": "",
+   "source": "CafeF / VTV",
+   "url": "https://cafef.vn/sau-rieng-nghich-vu-duoc-gia-188261201133420277.chn",
+   "note": "Đông Nam Bộ chưa vào vụ; giá tham chiếu miền Tây."
+  },
+  {
+   "id": "sr_ri6",
+   "group": "Nông sản",
+   "item": "Sầu riêng Ri6",
+   "where": "Đồng Tháp, nghịch vụ",
+   "low": 55000,
+   "high": 62000,
+   "unit": "đ/kg",
+   "date": "2026-12-01",
+   "change": "",
+   "source": "CafeF / VTV",
+   "url": "https://cafef.vn/sau-rieng-nghich-vu-duoc-gia-188261201133420277.chn"
+  },
+  {
+   "id": "ure_pm",
+   "group": "Vật tư",
+   "item": "Urê Phú Mỹ",
+   "where": "ĐNB – Tây Nguyên",
+   "low": 610000,
+   "high": 660000,
+   "unit": "đ/bao 50 kg",
+   "date": "2026-12-05",
+   "change": "không đổi",
+   "source": "Chợ Giá",
+   "url": "https://chogia.vn/gia-phan-bon-hom-nay/0/",
+   "note": "Giá không đổi từ 29/05/2026; hỏi đại lý trước khi mua."
+  },
+  {
+   "id": "kali",
+   "group": "Vật tư",
+   "item": "Kali bột Phú Mỹ",
+   "where": "ĐNB – Tây Nguyên",
+   "low": 490000,
+   "high": 570000,
+   "unit": "đ/bao 50 kg",
+   "date": "2026-12-05",
+   "change": "không đổi",
+   "source": "Chợ Giá",
+   "url": "https://chogia.vn/gia-phan-bon-hom-nay/0/"
+  },
+  {
+   "id": "npk16",
+   "group": "Vật tư",
+   "item": "NPK 16-16-8 Phú Mỹ",
+   "where": "ĐNB – Tây Nguyên",
+   "low": 650000,
+   "high": 750000,
+   "unit": "đ/bao 50 kg",
+   "date": "2026-12-05",
+   "change": "không đổi",
+   "source": "Chợ Giá",
+   "url": "https://chogia.vn/gia-phan-bon-hom-nay/0/"
+  },
+  {
+   "id": "npk20",
+   "group": "Vật tư",
+   "item": "NPK 20-20-15 TE Bình Điền",
+   "where": "ĐNB – Tây Nguyên",
+   "low": 890000,
+   "high": 930000,
+   "unit": "đ/bao 50 kg",
+   "date": "2026-12-05",
+   "change": "không đổi",
+   "source": "Chợ Giá",
+   "url": "https://chogia.vn/gia-phan-bon-hom-nay/0/"
+  },
+  {
+   "id": "lan",
+   "group": "Vật tư",
+   "item": "Lân Lâm Thao",
+   "where": "ĐNB – Tây Nguyên",
+   "low": 290000,
+   "high": 330000,
+   "unit": "đ/bao 50 kg",
+   "date": "2026-12-05",
+   "change": "không đổi",
+   "source": "Chợ Giá",
+   "url": "https://chogia.vn/gia-phan-bon-hom-nay/0/"
+  },
+  {
+   "id": "diesel",
+   "group": "Vật tư",
+   "item": "Dầu diesel 0,05S (máy bơm)",
+   "where": "Petrolimex vùng 1",
+   "low": 24960,
+   "high": 24960,
+   "unit": "đ/lít",
+   "date": "2026-11-26",
+   "change": "−1.380",
+   "source": "Thị trường Tài chính Tiền tệ",
+   "url": "https://thitruongtaichinhtiente.vn/gia-dau-diesel-giam-manh-xang-e5-giam-180-dong-lit-87321.html",
+   "note": "Chưa xác minh kỳ điều hành 3/12."
+  }
+ ],
+ "pepper_note": "Đến 1/12/2026 theo Báo Văn Hóa; từ 7/12/2026 theo giatieu.com."
+}
