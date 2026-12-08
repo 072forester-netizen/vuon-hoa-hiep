@@ -240,7 +240,8 @@ ul{padding-left:20px;margin:0}
 @media(max-width:600px){.sb thead{display:none}.sb,.sb tbody,.sb tr,.sb td{display:block;min-width:0;width:auto}.sb tr{border-top:1px solid var(--border);padding:8px 0}.sb td{border:0;padding:4px 0}.sb td[data-l]::before{content:attr(data-l);display:block;font-size:calc(13px*var(--fs,1));font-weight:600;color:var(--muted)}.sb tr.now{background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:8px}.sb tr.now td{background:none;box-shadow:none}.sb td:first-child small{display:inline;margin-left:6px}}
 .share{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .share img{flex:none;border-radius:var(--r-sm);background:#fff;padding:4px;border:1px solid var(--border)}
-.share>div{flex:1 1 260px}
+.share>div{flex:1 1 260px;min-width:0}
+.publink{font-weight:600;overflow-wrap:anywhere;margin:0 0 4px}.publink a{color:var(--primary)}
 .qrbig{border:0;border-radius:var(--r-lg);padding:20px;max-width:min(92vw,420px);background:var(--surface);color:var(--text);text-align:center}
 .qrbig::backdrop{background:rgb(0 0 0/.55)}
 .qrbig img{width:100%;height:auto;display:block;margin-bottom:12px;-webkit-touch-callout:default;user-select:auto}
@@ -592,7 +593,7 @@ function render(D,P){
   <img src="qr.svg" width="168" height="168" alt="Mã QR mở trang Vườn Hòa Hiệp">
   <div><h2>Chia sẻ cho bà con</h2>
    <p class="muted" style="margin:6px 0 10px">Quét mã bằng Zalo hoặc máy ảnh điện thoại để mở trang. Không cần tài khoản. Mở xong, chọn "Thêm vào màn hình chính" để dùng như ứng dụng, cả khi mất mạng.</p>
-   <p style="font-weight:600;word-break:break-all">${esc(PUB)}</p>
+   <p class="publink"><a href="${esc(PUB)}">${esc(PUB.replace(/^https:\/\//,'').replace(/\/$/,'')).replace('/','/<wbr>')}</a></p>
    <div class="fbar"><button type="button" class="btn sm" id="qrDl">Lưu ảnh QR để in</button><button type="button" class="btn q sm" id="cpUrl">Sao chép link</button><span class="muted" id="cpMsg" style="font-size:calc(14px*var(--fs,1))"></span></div>
   </div>
  </div>
