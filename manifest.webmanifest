@@ -1,0 +1,16 @@
+{
+ "name": "Vườn Hòa Hiệp",
+ "short_name": "Vườn Hòa Hiệp",
+ "description": "Thời tiết, giờ phun thuốc, giá tiêu và sầu riêng, sổ vườn cho bà con Hòa Hiệp",
+ "lang": "vi",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7F4EC",
+ "theme_color": "#1F4D3A",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+  {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+ ]
+}

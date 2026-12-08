@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vườn Hòa Hiệp</title>
+<meta name="theme-color" content="#1F4D3A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Web nông nghiệp cho bà con trồng sầu riêng và hồ tiêu, số liệu thời tiết và giá thật. Năm thẻ: Hôm nay, Vườn của tôi, Thời tiết và mùa vụ, Giá và tiền, Cẩm nang, với giờ phun thuốc, cân đối nước ao, rủi ro mưa theo đợt 10 ngày, giá tiêu và phân bón có nguồn. Giao diện xanh rừng đậm trên nền ngà, điểm vàng, có chế độ tối; giống một cuốn nông lịch kiêm bảng điều khiển thời tiết.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,31 +32,34 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--text);font:calc(17px*var(--fs,1))/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
-h1{font-size:clamp(26px,4vw,36px);line-height:1.15}
-h2{font-size:22px;line-height:1.3}
-h3{font-size:18px;line-height:1.35}
+h1{font-size:calc(clamp(26px,4vw,36px)*var(--fs,1));line-height:1.15}
+h2{font-size:calc(22px*var(--fs,1));line-height:1.3}
+h3{font-size:calc(18px*var(--fs,1));line-height:1.35}
 p{margin:0}
 a{color:var(--primary)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
-.top{position:sticky;top:0;z-index:5;background:var(--band);color:var(--band-ink)}
+.top{background:var(--band);color:var(--band-ink)}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
-.brand{font-family:Lora,Georgia,serif;font-size:20px;display:flex;align-items:center;gap:8px}
+.brand{font-family:Lora,Georgia,serif;font-size:calc(20px*var(--fs,1));display:flex;align-items:center;gap:8px}
 .brand svg{width:26px;height:26px}
-.loc{font-size:14px;color:var(--band-muted)}
-.now{border-top:1px solid #F3EFE31f;background:#0000001a}
-.now .wrap{display:flex;align-items:center;gap:6px 22px;min-height:46px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px;font-size:15px}
+.loc{font-size:calc(14px*var(--fs,1));color:var(--band-muted)}
+.now{position:sticky;top:0;z-index:5;color:var(--band-ink);border-top:1px solid #F3EFE31f;background:color-mix(in srgb,var(--band) 88%,#000);box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.now .wrap{display:flex;align-items:center;gap:6px 22px;min-height:46px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px;font-size:calc(15px*var(--fs,1))}
 .now .it{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .now svg{width:18px;height:18px;color:#E9C77F;align-self:center}
 .now b{font-weight:600;font-variant-numeric:tabular-nums}
 .now .clk{color:#E9C77F}
-.now .t{font-size:20px;line-height:1}
-.now .m{color:var(--band-muted);font-size:14px}
+.now .t{font-size:calc(20px*var(--fs,1));line-height:1}
+.now .m{color:var(--band-muted);font-size:calc(14px*var(--fs,1))}
 .now .dot{align-self:center}
 #nHL{margin-left:auto}
-.rf{display:inline-flex;align-items:center;gap:6px;align-self:center;margin-left:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #F3EFE355;background:transparent;color:var(--band-ink);font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.rf{display:inline-flex;align-items:center;gap:6px;align-self:center;margin-left:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #F3EFE355;background:transparent;color:var(--band-ink);font:600 calc(14px*var(--fs,1)) "Be Vietnam Pro",sans-serif;cursor:pointer}
+.az{margin-left:auto;font-family:Lora,Georgia,serif;font-size:calc(15px*var(--fs,1))}.az span{font-size:calc(12px*var(--fs,1));vertical-align:super;margin-right:2px}.nav+.az{margin-left:8px}
+.az[aria-pressed=true]{background:#E9C77F;color:#0F1A15;border-color:#E9C77F}
+html.big{--fs:1.18}html.big body{word-spacing:.12em}
 .rf:hover{background:#F3EFE31f}.rf:disabled{opacity:.75;cursor:wait}
 .rf svg{width:16px;height:16px;color:currentColor}
 .rf.spin svg{animation:rot 1s linear infinite}
@@ -60,53 +67,54 @@ a{color:var(--primary)}
 .ring{display:none;width:12px;height:12px;border-radius:50%;border:2px solid #E9C77F;border-right-color:transparent;animation:rot .8s linear infinite;flex:none;align-self:center}
 .upd .dot{display:none}.upd .ring{display:inline-block}
 .upd .m{color:#E9C77F}
-.sync{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;padding:4px 0 2px}
+.sync{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:calc(14px*var(--fs,1));padding:4px 0 2px}
 .sync[hidden]{display:none}
 .sync .st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .sync .st svg{width:15px;height:15px}
 .sync .run{color:#E9C77F}.sync .ok{color:#8BD1AB}.sync .same{color:var(--band-muted)}.sync .err{color:#F0A096}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--warn)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:calc(14px*var(--fs,1));color:var(--warn)}
 .chip .ring{display:inline-block;border-color:var(--warn);border-right-color:transparent}
 @media (prefers-reduced-motion:reduce){.rf.spin svg,.ring{animation-duration:3s}}
-@media(max-width:520px){.now .wrap{gap:4px 12px;font-size:14px}.now .t{font-size:18px}.now .it:first-child{flex-basis:100%}#nHL{margin-left:0}.loc{display:none}}
+@media(max-width:520px){.now .wrap{gap:4px 12px;font-size:calc(14px*var(--fs,1))}.now .t{font-size:calc(18px*var(--fs,1))}.now .it:first-child{flex-basis:100%}#nHL{margin-left:0}.loc{display:none}.top .wrap{min-height:50px}.brand{font-size:calc(19px*var(--fs,1))}}
 .dot{width:8px;height:8px;border-radius:50%;background:#BFD0C5;flex:none}
 .nav{display:flex;gap:4px;margin-left:auto}
-.nav a{color:var(--band-muted);text-decoration:none;padding:8px 12px;border-radius:var(--r-sm);font-size:15px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.nav a{color:var(--band-muted);text-decoration:none;padding:8px 12px;border-radius:var(--r-sm);font-size:calc(15px*var(--fs,1));display:flex;gap:6px;align-items:center;white-space:nowrap}
 .nav a[aria-current=page]{color:var(--band-ink);background:#F3EFE324}
 .nav svg{width:20px;height:20px}
 @media(max-width:899px){
- .top .nav{display:none}
+ .top .nav{display:none}.top .az{margin-left:auto}
  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0)}
- .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:12px;color:var(--muted);text-decoration:none;border-top:2px solid transparent;text-align:center;line-height:1.2}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:calc(12px*var(--fs,1));color:var(--muted);text-decoration:none;border-top:2px solid transparent;text-align:center;line-height:1.2}
  .tabbar a[aria-current=page]{color:var(--primary);border-top-color:var(--primary);font-weight:600}
  .tabbar svg{width:22px;height:22px}}
 @media(min-width:900px){.tabbar{display:none}body{padding-bottom:0}}
 .hero{background:var(--band);color:var(--band-ink);padding:24px 0 32px}
 .hero-g{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:24px;align-items:stretch}
 .hero h1{margin:4px 0 6px}
-.hero .sub{color:var(--band-muted);font-size:15px}
+.hero .sub{color:var(--band-muted);font-size:calc(15px*var(--fs,1))}
+.hero a{color:#E9C77F}
 .wx{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 20px}
-.big{font-size:clamp(48px,8vw,72px);line-height:1;font-weight:500;letter-spacing:-.03em}
-.big small{display:block;font-size:13px;letter-spacing:0;color:var(--band-muted);font-weight:400;margin-top:6px}
-.wx dl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 20px;margin:0;font-size:15px}
-.wx dt{color:var(--band-muted);font-size:13px}
+.big{font-size:calc(clamp(48px,8vw,72px)*var(--fs,1));line-height:1;font-weight:500;letter-spacing:-.03em}
+.big small{display:block;font-size:calc(13px*var(--fs,1));letter-spacing:0;color:var(--band-muted);font-weight:400;margin-top:6px}
+.wx dl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 20px;margin:0;font-size:calc(15px*var(--fs,1))}
+.wx dt{color:var(--band-muted);font-size:calc(13px*var(--fs,1))}
 .wx dd{margin:0;font-weight:600;white-space:nowrap}
-.spray h3{font-family:"Be Vietnam Pro",sans-serif;font-size:15px;font-weight:600;margin-bottom:8px}
+.spray h3{font-family:"Be Vietnam Pro",sans-serif;font-size:calc(15px*var(--fs,1));font-weight:600;margin-bottom:8px}
 .hours{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-.hr{border-radius:var(--r-sm);padding:10px 0 8px;text-align:center;font-size:13px;font-weight:600;color:#0F1A15}
-.hr small{display:block;font-weight:500;font-size:11px;opacity:.85;line-height:1.2;padding:0 2px}
+.hr{border-radius:var(--r-sm);padding:10px 0 8px;text-align:center;font-size:calc(13px*var(--fs,1));font-weight:600;color:#0F1A15}
+.hr small{display:block;font-weight:500;font-size:calc(11px*var(--fs,1));opacity:.85;line-height:1.2;padding:0 2px}
 .s-tot{background:#8BD1AB}.s-tam{background:#E9C77F}.s-khong{background:#E9A097}.s-qua{background:#F3EFE326;color:var(--band-muted)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--band-muted);margin-top:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:calc(13px*var(--fs,1));color:var(--band-muted);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-.best{margin-top:10px;font-size:15px}
+.best{margin-top:10px;font-size:calc(15px*var(--fs,1))}.nw{white-space:nowrap}
 .best b{color:#E9C77F}
 .side{background:#F3EFE314;border:1px solid #F3EFE326;border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
-.alert{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.alert{display:flex;gap:10px;align-items:flex-start;font-size:calc(15px*var(--fs,1))}
 .alert svg{flex:none;width:22px;height:22px;margin-top:1px}
 .alert.w svg{color:#E9C77F}.alert.d svg{color:#F0A096}.alert.i svg{color:#9CCBEB}
-.price-mini{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-top:1px solid #F3EFE326;padding-top:10px}
-.price-mini b{font-size:19px;white-space:nowrap;text-align:right}
-.price-mini span span{font-size:13px;color:var(--band-muted)}
+.price-mini{display:flex;justify-content:space-between;gap:8px;font-size:calc(15px*var(--fs,1));border-top:1px solid #F3EFE326;padding-top:10px}
+.price-mini b{font-size:calc(19px*var(--fs,1));white-space:nowrap;text-align:right}
+.price-mini>span>span{font-size:calc(13px*var(--fs,1));color:var(--band-muted)}
 main section[data-tab]{display:none}
 main section[data-tab].on{display:block}
 .sec{padding-top:28px;padding-bottom:28px}
@@ -116,93 +124,93 @@ main section[data-tab].on{display:block}
 @media(max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}.wx dl{grid-template-columns:repeat(2,auto)}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:18px;box-shadow:var(--shadow)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.src{font-size:13px;color:var(--muted);margin-top:10px}
+.src{font-size:calc(13px*var(--fs,1));color:var(--muted);margin-top:10px}
 .muted{color:var(--muted)}
 .lead{color:var(--muted);max-width:68ch;margin:6px 0 18px}
 .task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--border)}
 .task:first-of-type{border-top:0}
 .task input{width:22px;height:22px;accent-color:var(--primary);margin:2px 0 0}
 .task p{font-weight:600}
-.task span.why{display:block;font-size:15px;color:var(--muted);font-weight:400}
+.task span.why{display:block;font-size:calc(15px*var(--fs,1));color:var(--muted);font-weight:400}
 .task:has(input:checked) p{text-decoration:line-through;color:var(--muted)}
-.pri{font-size:13px;white-space:nowrap;display:flex;gap:6px;align-items:center;color:var(--muted)}
+.pri{font-size:calc(13px*var(--fs,1));white-space:nowrap;display:flex;gap:6px;align-items:center;color:var(--muted)}
 .pri i{width:9px;height:9px;border-radius:50%}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px}
-.kpi .l{font-size:14px;color:var(--muted)}
-.kpi .v{font-size:clamp(24px,4vw,30px);font-weight:600;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kpi .v small{font-size:15px;font-weight:500;color:var(--muted)}
-.kpi .c{font-size:14px;color:var(--muted)}
+.kpi .l{font-size:calc(14px*var(--fs,1));color:var(--muted)}
+.kpi .v{font-size:calc(clamp(24px,4vw,30px)*var(--fs,1));font-weight:600;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:calc(15px*var(--fs,1));font-weight:500;color:var(--muted)}
+.kpi .c{font-size:calc(14px*var(--fs,1));color:var(--muted)}
 .up{color:var(--good)}.down{color:var(--danger)}.wn{color:var(--warn)}
 .fig{position:relative;min-height:260px}
 .fig.tall{min-height:300px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Be Vietnam Pro",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+svg text{font:calc(13px*var(--fs,1)) "Be Vietnam Pro",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
 .ask{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--border));border-radius:var(--r-md);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
 .ask svg{width:22px;height:22px;color:var(--warn);flex:none}
 .ask div{flex:1 1 220px}
 .btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;flex-wrap:wrap}
-.seg button{font:500 15px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border:0;background:var(--surface);color:var(--text);cursor:pointer}
+.seg button{font:500 calc(15px*var(--fs,1)) "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border:0;background:var(--surface);color:var(--text);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:calc(15px*var(--fs,1))}
 th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
-th{font-weight:600;color:var(--muted);font-size:14px}
+th{font-weight:600;color:var(--muted);font-size:calc(14px*var(--fs,1))}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tbody tr:nth-child(even){background:var(--surface-2)}
-td small{display:block;color:var(--muted);font-size:13px}
+td small{display:block;color:var(--muted);font-size:calc(13px*var(--fs,1))}
 .risk{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
-.rk{height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
-.rrow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:4px;font-size:13px;color:var(--muted)}
-.rlab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:13px;color:var(--muted);margin:4px 0 0 94px}
-.cal{display:grid;grid-template-columns:72px repeat(12,minmax(0,1fr));gap:3px;font-size:12px;align-items:center}
+.rk{height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:calc(12px*var(--fs,1));font-weight:600}
+.rrow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:4px;font-size:calc(13px*var(--fs,1));color:var(--muted)}
+.rlab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:calc(13px*var(--fs,1));color:var(--muted);margin:4px 0 0 94px}
+.cal{display:grid;grid-template-columns:72px repeat(12,minmax(0,1fr));gap:3px;font-size:calc(12px*var(--fs,1));align-items:center}
 .cal .m{text-align:center;color:var(--muted)}
-.cal .cr{font-weight:600;font-size:14px}
+.cal .cr{font-weight:600;font-size:calc(14px*var(--fs,1))}
 .cal .b{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#0F1A15;font-weight:600;overflow:hidden;white-space:nowrap}
 .cal .b.now{outline:2px solid var(--text);outline-offset:-2px}
-.keys{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;margin-top:12px}
+.keys{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:calc(14px*var(--fs,1));margin-top:12px}
 .keys i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 details{border-top:1px solid var(--border);padding:12px 0}
 summary{cursor:pointer;font-weight:600;min-height:28px}
-details p,details ul{margin-top:8px;font-size:16px}
+details p,details ul{margin-top:8px;font-size:calc(16px*var(--fs,1))}
 ul{padding-left:20px;margin:0}
-.lot{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px 16px;font-size:15px}
-.lot dt{color:var(--muted);font-size:13px}
+.lot{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px 16px;font-size:calc(15px*var(--fs,1))}
+.lot dt{color:var(--muted);font-size:calc(13px*var(--fs,1))}
 .lot dd{margin:0;font-weight:600}
-.btn{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);cursor:pointer}
+.btn{font:600 calc(16px*var(--fs,1)) "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);cursor:pointer}
 .btn:hover{background:var(--primary-h)}
 .btn.q{background:transparent;color:var(--primary)}
-.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:calc(14px*var(--fs,1))}
 .btn.del{border-color:var(--danger);color:var(--danger);background:transparent}
 .fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:8px}
-.fm label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-.fm input,.fm select{font:16px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);width:100%}
+.fm label{display:flex;flex-direction:column;gap:4px;font-size:calc(14px*var(--fs,1));color:var(--muted)}
+.fm input,.fm select{font:calc(16px*var(--fs,1)) "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);width:100%}
 .fm .wide{grid-column:1/-1}
 .fbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .lotc{border-top:1px solid var(--border);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start}
 .lotc:first-child{border-top:0}
-.lotc h3{font-size:17px}
-.lotc p{font-size:15px;color:var(--muted)}
+.lotc h3{font-size:calc(17px*var(--fs,1))}
+.lotc p{font-size:calc(15px*var(--fs,1));color:var(--muted)}
 .lotc .acts{display:flex;gap:6px;flex-wrap:wrap}
-.galert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);margin-bottom:8px;font-size:16px;border:1px solid}
+.galert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);margin-bottom:8px;font-size:calc(16px*var(--fs,1));border:1px solid}
 .galert svg{flex:none;width:22px;height:22px;margin-top:2px}
 .galert b{display:block}
 .galert.d{background:color-mix(in srgb,var(--danger) 9%,var(--surface));border-color:color-mix(in srgb,var(--danger) 35%,var(--border))}.galert.d svg{color:var(--danger)}
 .galert.w{background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-color:color-mix(in srgb,var(--warn) 35%,var(--border))}.galert.w svg{color:var(--warn)}
 .galert.i{background:color-mix(in srgb,var(--info) 8%,var(--surface));border-color:color-mix(in srgb,var(--info) 30%,var(--border))}.galert.i svg{color:var(--info)}
-.galert span{font-size:15px;color:var(--muted)}
-.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.galert span{font-size:calc(15px*var(--fs,1));color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:calc(15px*var(--fs,1));min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--primary)}
-.sb td{vertical-align:top;font-size:15px;min-width:11em}
+.sb td{vertical-align:top;font-size:calc(15px*var(--fs,1));min-width:11em}
 .sb td:first-child{min-width:5.5em}
 .sb tr.now td{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .sb tr.now td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-@media(max-width:600px){.sb thead{display:none}.sb,.sb tbody,.sb tr,.sb td{display:block;min-width:0;width:auto}.sb tr{border-top:1px solid var(--border);padding:8px 0}.sb td{border:0;padding:4px 0}.sb td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--muted)}.sb tr.now{background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:8px}.sb tr.now td{background:none;box-shadow:none}.sb td:first-child small{display:inline;margin-left:6px}}
-.empty{border:1px dashed var(--border);border-radius:var(--r-md);padding:18px;text-align:center;color:var(--muted);font-size:15px}
+@media(max-width:600px){.sb thead{display:none}.sb,.sb tbody,.sb tr,.sb td{display:block;min-width:0;width:auto}.sb tr{border-top:1px solid var(--border);padding:8px 0}.sb td{border:0;padding:4px 0}.sb td[data-l]::before{content:attr(data-l);display:block;font-size:calc(13px*var(--fs,1));font-weight:600;color:var(--muted)}.sb tr.now{background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:8px}.sb tr.now td{background:none;box-shadow:none}.sb td:first-child small{display:inline;margin-left:6px}}
+.empty{border:1px dashed var(--border);border-radius:var(--r-md);padding:18px;text-align:center;color:var(--muted);font-size:calc(15px*var(--fs,1))}
 .loading{padding:60px 16px;text-align:center;color:var(--muted)}
-footer{border-top:1px solid var(--border);padding:24px 0;font-size:14px;color:var(--muted)}
-@media(max-width:520px){.hr small{display:none}.hr{padding:9px 0;font-size:12px}.cal{grid-template-columns:52px repeat(12,minmax(0,1fr))}.cal .b{font-size:0}.rrow{grid-template-columns:minmax(0,1fr)}.rlab{margin-left:0}}
+footer{border-top:1px solid var(--border);padding:24px 0;font-size:calc(14px*var(--fs,1));color:var(--muted)}
+@media(max-width:520px){.hr small{display:none}.hr{padding:9px 0;font-size:calc(12px*var(--fs,1))}.cal{grid-template-columns:52px repeat(12,minmax(0,1fr))}.cal .b{font-size:0}.rrow{grid-template-columns:minmax(0,1fr)}.rlab{margin-left:0}}
 @media(prefers-reduced-motion:no-preference){section.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -212,8 +220,10 @@ footer{border-top:1px solid var(--border);padding:24px 0;font-size:14px;color:va
   <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#E9C77F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>Vườn Hòa Hiệp</div>
   <span class="loc">Xã Hòa Hiệp · 10,71°B 107,48°Đ</span>
   <nav class="nav" id="nav1"></nav>
+  <button type="button" class="rf az" id="az" aria-pressed="false" title="Phóng to chữ cho dễ đọc">A<span>+</span> Chữ to</button>
  </div>
- <div class="now" aria-label="Ngày giờ và nhiệt độ">
+</header>
+<div class="now" aria-label="Ngày giờ và nhiệt độ">
   <div class="wrap">
    <span class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b id="nDate">—</b><b class="clk" id="nClock">--:--:--</b>
     <button type="button" class="rf" id="rf" title="Tải lại thời tiết, giá và vườn ngay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span>Cập nhật</span></button></span>
@@ -221,17 +231,22 @@ footer{border-top:1px solid var(--border);padding:24px 0;font-size:14px;color:va
    <span class="it" id="nHL" title="Cao nhất / thấp nhất hôm nay"><span class="m">Cao</span><b>--°</b><span class="m">thấp</span><b>--°</b></span>
    <div class="sync" id="sync" hidden aria-live="polite"></div>
   </div>
- </div>
-</header>
+</div>
 <nav class="tabbar" id="nav2"></nav>
 
 <main id="app"><p class="loading">Đang tải số liệu…</p></main>
 
-<footer><div class="wrap" id="foot">Vườn Hòa Hiệp v0.9 · số liệu thời tiết từ MET Norway, ECMWF (Open-Meteo), ERA5; giá từ báo chí, có ngày và nguồn từng dòng.</div></footer>
+<footer><div class="wrap" id="foot">Vườn Hòa Hiệp v1.0 · số liệu thời tiết từ MET Norway, ECMWF (Open-Meteo), ERA5; giá từ báo chí, có ngày và nguồn từng dòng.</div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
+// ---- chữ to: nhớ trên máy
+{const az=$('#az'),set=on=>{document.documentElement.classList.toggle('big',on);az.setAttribute('aria-pressed',on)};
+ let on=false;try{on=localStorage.getItem('vhh-big')==='1'}catch(e){}set(on);
+ az.onclick=()=>{on=!on;set(on);try{localStorage.setItem('vhh-big',on?'1':'0')}catch(e){}}}
+// ---- cài như ứng dụng + chạy khi mất mạng (chỉ trên link công khai, không chạy trong claude.ai)
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'—':Number(n).toLocaleString('vi-VN');
 const dm=s=>{const [y,m,d]=s.split('-');return `${+d}/${+m}`};
@@ -353,7 +368,7 @@ function render(D,P){
  <div class="hero"><div class="wrap hero-g">
   <div>
    <p class="sub">${[12,1,2,3,4].includes(mNow)?'Mùa khô':'Mùa mưa'} · khuyên cho ${relDay(sp.date)}${dl(sp.date)}</p>
-   <h1>${esc(head)}</h1>
+   <h1>${esc(head).replace(/(\d+–\d+h)/g,'<span class="nw">$1</span>')}</h1>
    <div class="wx">
     <dl><dt>Cao / thấp ${dl(sp.date)}</dt><dd>${tx?tC(tx.tmax)+' / '+tC(tx.tmin):'—'}</dd><dt>Ẩm độ</dt><dd>${D.now.rh}%</dd><dt>Gió</dt><dd>${D.now.wind} km/h</dd><dt>Khả năng mưa</dt><dd>${tx?tx.prob1+'%':'—'}</dd>
     <dt>Mưa 7 ngày tới</dt><dd>${Math.round(rain7)} mm</dd><dt>ET0 7 ngày</dt><dd>${Math.round(et7)} mm</dd><dt>Mưa 30 ngày qua</dt><dd>${S.rain30} mm</dd><dt>Bình thường</dt><dd>${S.rain30_norm} mm</dd></dl>
@@ -366,16 +381,16 @@ function render(D,P){
    </div>
   </div>
   <aside class="side">
-   <h3 style="font-family:inherit;font-size:16px">Cảnh báo</h3>
+   <h3 style="font-family:inherit;font-size:calc(16px*var(--fs,1))">Cảnh báo</h3>
    ${alerts.map(a=>`<div class="alert ${a[0]}">${svgI(a[1])}<p>${a[2]}</p></div>`).join('')}
    <div id="gsum"></div>
-   <div class="price-mini"><span>Tiêu xô<br><span>${esc(pT.where)}, ${esc(dl(pT.date))}</span></span><b>${price(pT)} đ</b></div>
-   <div class="price-mini"><span>Sầu riêng Thái<br><span>${esc(pS.where)}, ${esc(dl(pS.date))}</span></span><b>${price(pS)} đ</b></div>
+   <div class="price-mini"><span>Tiêu xô<br><span>${esc(pT.where)}, <span class="nw">${esc(dl(pT.date))}</span></span></span><b>${price(pT)} đ</b></div>
+   <div class="price-mini"><span>Sầu riêng Thái<br><span>${esc(pS.where)}, <span class="nw">${esc(dl(pS.date))}</span></span></span><b>${price(pS)} đ</b></div>
   </aside>
  </div></div>
  <div class="wrap sec"><div class="grid g2">
   <div class="card">
-   <div class="head"><h2>Việc nên làm</h2><span class="muted" style="font-size:14px">theo thời tiết và mùa vụ</span></div>
+   <div class="head"><h2>Việc nên làm</h2><span class="muted" style="font-size:calc(14px*var(--fs,1))">theo thời tiết và mùa vụ</span></div>
    <div id="tasks"></div>
   </div>
   <div class="card">
@@ -387,7 +402,7 @@ function render(D,P){
 </section>
 
 <section data-tab="vuon"><div class="wrap sec">
- <div class="head"><h1>Vườn của tôi</h1><span class="muted" id="gsave" style="font-size:14px"></span></div>
+ <div class="head"><h1>Vườn của tôi</h1><span class="muted" id="gsave" style="font-size:calc(14px*var(--fs,1))"></span></div>
  <p class="lead" style="margin-bottom:12px">Nhập từng lô và nguồn nước. Trang tự tính lượng tưới, nước ao đến 30/4 và đưa cảnh báo theo thời tiết hôm nay.</p>
  <div id="galert"></div>
  <div class="kpis" id="vk"></div>
@@ -404,7 +419,7 @@ function render(D,P){
     <label>Mặt ao (m²)<input name="pond_area" type="number" inputmode="decimal" min="0" step="10"></label>
     <label>Giếng (m³/ngày)<input name="well" type="number" inputmode="decimal" min="0" step="1"></label>
     <label>Loại đất<select name="soil"><option value="do">Đỏ bazan / đất thịt</option><option value="xam">Đất xám</option><option value="cat">Cát pha</option></select></label>
-    <div class="fbar wide"><button type="submit" class="btn">Lưu nguồn nước</button><span class="muted" id="wMsg" style="font-size:14px"></span></div>
+    <div class="fbar wide"><button type="submit" class="btn">Lưu nguồn nước</button><span class="muted" id="wMsg" style="font-size:calc(14px*var(--fs,1))"></span></div>
    </form>
    <p class="src">Giếng khoan thường cho 10–30 m³/ngày. Không có giếng thì nhập 0. Đất xám, cát pha giữ nước kém nên tưới dày hơn.</p>
   </div>
@@ -423,11 +438,16 @@ function render(D,P){
  </div>
  <div class="card" style="margin-top:12px">
   <div class="head"><h2>Nhật ký vườn</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addLog">Ghi việc</button><button type="button" class="btn q sm" id="csv">Tải file</button><button type="button" class="btn q sm" id="copyLog">Sao chép</button></div></div>
-  <p class="muted" style="font-size:15px;margin-bottom:8px">Ghi ngày, lô, việc, tên thuốc hay phân và liều lượng: đủ cho hồ sơ mã số vùng trồng, VietGAP. Phun thuốc có ghi thời gian cách ly thì trang nhắc ngày được hái.</p>
+  <p class="muted" style="font-size:calc(15px*var(--fs,1));margin-bottom:8px">Ghi ngày, lô, việc, tên thuốc hay phân và liều lượng: đủ cho hồ sơ mã số vùng trồng, VietGAP. Phun thuốc có ghi thời gian cách ly thì trang nhắc ngày được hái.</p>
   <div id="logForm"></div>
   <div class="fbar" id="logFilter" style="margin:0 0 4px"></div>
   <div id="logList"></div>
-  <p class="muted" id="logMsg" style="font-size:14px"></p>
+  <p class="muted" id="logMsg" style="font-size:calc(14px*var(--fs,1))"></p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="head"><h2>Sao lưu vườn</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="bkSave">Tải tệp sao lưu</button><label class="btn q sm" style="display:inline-flex;align-items:center;cursor:pointer">Nạp tệp sao lưu<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div></div>
+  <p class="muted" style="font-size:calc(15px*var(--fs,1))">Mở trang bằng link công khai thì số liệu vườn chỉ nằm trên máy này. Thỉnh thoảng tải tệp sao lưu (lô, nguồn nước, nhật ký, giả định thu chi) và cất vào Zalo hoặc Drive; đổi máy thì nạp lại.</p>
+  <p class="muted" id="bkMsg" style="font-size:calc(14px*var(--fs,1));margin-top:6px"></p>
  </div>
 </div></section>
 
@@ -435,7 +455,7 @@ function render(D,P){
  <h1>Mùa khô này đang khô hơn bình thường</h1>
  <p class="lead">Từ 1/11 đến ${esc(dl(D.season.current_to))} mưa ${S.season_to} mm, trung bình cùng kỳ ${S.season_norm_to} mm. Đường của mùa này đang đi sát các năm El Niño.</p>
  <div class="card">
-  <div class="head"><h2>Mưa cộng dồn từ tháng 11 (mm)</h2><span class="muted" style="font-size:14px">so với các năm El Niño</span></div>
+  <div class="head"><h2>Mưa cộng dồn từ tháng 11 (mm)</h2><span class="muted" style="font-size:calc(14px*var(--fs,1))">so với các năm El Niño</span></div>
   <div class="fig tall" id="season"><svg></svg></div>
   <div class="keys"><span><i style="background:var(--info)"></i>Mùa này</span><span><i style="background:var(--muted)"></i>Trung bình 1991–2020</span>${D.season.analogs.map((a,i)=>`<span><i style="background:${['var(--accent)','var(--pepper)','var(--durian)'][i]}"></i>${esc(a.label)}</span>`).join('')}</div>
   <p class="src">${esc(D.sources.era5)}. Số liệu ERA5 trễ vài ngày.</p>
@@ -443,17 +463,17 @@ function render(D,P){
  <div class="grid g2" style="margin-top:12px">
   <div class="card">
    <h2>Sầu riêng: rủi ro mưa lúc xổ nhụy</h2>
-   <p class="muted" style="font-size:15px;margin:6px 0 12px">% số mùa (1995/96–2023/24) gặp mưa, theo đợt 10 ngày</p>
+   <p class="muted" style="font-size:calc(15px*var(--fs,1));margin:6px 0 12px">% số mùa (1995/96–2023/24) gặp mưa, theo đợt 10 ngày</p>
    <div class="rrow"><span>Mưa ≥ 20 mm</span><div class="risk">${D.risk_durian.map(r=>cell(r.p20,r.label)).join('')}</div></div>
    <div class="rrow"><span>Mưa ≥ 3 ngày liền</span><div class="risk">${D.risk_durian.map(r=>cell(r.p3,r.label)).join('')}</div></div>
    <div class="rlab"><span>T11</span><span>T12</span><span>T1</span><span>T2</span><span>T3</span></div>
-   <p style="margin-top:12px;font-size:16px">An toàn nhất cho xổ nhụy: <b>${esc(safeWin(D.risk_durian))}</b>. Rủi ro cao từ tháng 11 đến giữa tháng 12.</p>
+   <p style="margin-top:12px;font-size:calc(16px*var(--fs,1))">An toàn nhất cho xổ nhụy: <b>${esc(safeWin(D.risk_durian))}</b>. Rủi ro cao từ tháng 11 đến giữa tháng 12.</p>
   </div>
   <div class="card">
    <h2>Tiêu: tháng có mưa dồn</h2>
-   <p class="muted" style="font-size:15px;margin:6px 0 12px">% số năm (1995–2024) có mưa ≥ 80 mm trong 3 ngày: dễ úng, chết nhanh</p>
-   ${D.risk_pepper.map(p=>`<div style="display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:6px 0"><span class="muted" style="font-size:14px">${p.m}</span><div style="height:18px;background:var(--surface-2);border-radius:4px"><div style="height:100%;width:${Math.max(2,p.burst80/30*100)}%;background:${p.burst80>=20?'var(--pepper)':'color-mix(in srgb,var(--pepper) 55%,var(--surface))'};border-radius:4px"></div></div><b style="font-size:15px;text-align:right">${p.burst80}%</b></div>`).join('')}
-   <p style="margin-top:10px;font-size:16px">Đào rãnh thoát nước trước <b>tháng 7</b>; tháng 10 rủi ro cao nhất. Tháng 5–10 năm nào cũng có đợt mưa ≥ 5 ngày liền.</p>
+   <p class="muted" style="font-size:calc(15px*var(--fs,1));margin:6px 0 12px">% số năm (1995–2024) có mưa ≥ 80 mm trong 3 ngày: dễ úng, chết nhanh</p>
+   ${D.risk_pepper.map(p=>`<div style="display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:6px 0"><span class="muted" style="font-size:calc(14px*var(--fs,1))">${p.m}</span><div style="height:18px;background:var(--surface-2);border-radius:4px"><div style="height:100%;width:${Math.max(2,p.burst80/30*100)}%;background:${p.burst80>=20?'var(--pepper)':'color-mix(in srgb,var(--pepper) 55%,var(--surface))'};border-radius:4px"></div></div><b style="font-size:calc(15px*var(--fs,1));text-align:right">${p.burst80}%</b></div>`).join('')}
+   <p style="margin-top:10px;font-size:calc(16px*var(--fs,1))">Đào rãnh thoát nước trước <b>tháng 7</b>; tháng 10 rủi ro cao nhất. Tháng 5–10 năm nào cũng có đợt mưa ≥ 5 ngày liền.</p>
   </div>
  </div>
 </div></section>
@@ -476,8 +496,8 @@ function render(D,P){
   </div>
  </div>
  <div class="card" style="margin-top:12px">
-  <div class="head"><h2>Giả định thu chi theo cây</h2><span class="muted" id="econMsg" style="font-size:14px"></span></div>
-  <p class="muted" style="font-size:15px;margin-bottom:8px">Số mặc định là mức tham khảo. Sửa theo vườn bạn: năng suất khi cây đã lớn, giá thương lái trả, tiền phân thuốc, công, điện nước mỗi cây mỗi năm. Để trống ô giá thì lấy theo bảng giá bên dưới.</p>
+  <div class="head"><h2>Giả định thu chi theo cây</h2><span class="muted" id="econMsg" style="font-size:calc(14px*var(--fs,1))"></span></div>
+  <p class="muted" style="font-size:calc(15px*var(--fs,1));margin-bottom:8px">Số mặc định là mức tham khảo. Sửa theo vườn bạn: năng suất khi cây đã lớn, giá thương lái trả, tiền phân thuốc, công, điện nước mỗi cây mỗi năm. Để trống ô giá thì lấy theo bảng giá bên dưới.</p>
   <div id="econ"></div>
  </div>
  <div class="card" style="margin-top:12px">
@@ -495,7 +515,7 @@ function render(D,P){
   <div class="keys">${Object.values(K).map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('')}<span>Ô viền đậm: tháng này</span></div>
  </div>
  <div class="card" style="margin-top:12px">
-  <div class="head"><h2>Sâu bệnh theo tháng</h2><span class="muted" style="font-size:14px">tháng này tô đậm</span></div>
+  <div class="head"><h2>Sâu bệnh theo tháng</h2><span class="muted" style="font-size:calc(14px*var(--fs,1))">tháng này tô đậm</span></div>
   <div class="scroll"><table class="sb"><thead><tr><th>Tháng</th><th>Sầu riêng</th><th>Tiêu</th></tr></thead><tbody>
   ${SB.map((r,i)=>`<tr${i+1===mNow?' class="now"':''}><td><b>T${i+1}</b><small>${K[CAL[0][1][i]][0]} · ${K[CAL[1][1][i]][0]}</small></td><td data-l="Sầu riêng">${r[0]}</td><td data-l="Tiêu">${r[1]}</td></tr>`).join('')}
   </tbody></table></div>
@@ -510,7 +530,7 @@ function render(D,P){
   </div>
  </div>
 </div></section>`;
- $('#foot').textContent=`Vườn Hòa Hiệp v0.9 · thời tiết chạy lúc ${stamp(D.generated_at)} (giờ VN), ERA5 đến ${dl(D.last_obs)} · giá từ báo chí, có ngày và nguồn từng dòng. Thu chi 10 năm tính theo giả định bạn nhập.`;
+ $('#foot').textContent=`Vườn Hòa Hiệp v1.0 · thời tiết chạy lúc ${stamp(D.generated_at)} (giờ VN), ERA5 đến ${dl(D.last_obs)} · giá từ báo chí, có ngày và nguồn từng dòng. Thu chi 10 năm tính theo giả định bạn nhập.`;
 
  // ---- dự báo
  chart($('#fc'),(W,H)=>{const d=D.daily,m={l:34,r:12,t:18,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b,n=d.length,bw=iw/n;
@@ -628,12 +648,12 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   <label>Cây cách cây (m)<input name="col" type="number" inputmode="decimal" min="1" max="20" step="0.5" value="${l.col}" required></label>
   <label>Cách tưới<select name="method">${Object.entries(METH).map(([k,v])=>`<option value="${k}"${k===l.method?' selected':''}>${v[0]}</option>`).join('')}</select></label>
   <label>Giai đoạn tháng này<select name="stage"><option value="auto">Tự theo lịch</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===l.stage?' selected':''}>${v[0]}</option>`).join('')}</select></label>
-  <div class="fbar wide"><button type="submit" class="btn">Lưu lô</button><button type="button" class="btn q" id="lfX">Hủy</button><span class="muted" id="lfMsg" style="font-size:14px"></span></div></form>`;
+  <div class="fbar wide"><button type="submit" class="btn">Lưu lô</button><button type="button" class="btn q" id="lfX">Hủy</button><span class="muted" id="lfMsg" style="font-size:calc(14px*var(--fs,1))"></span></div></form>`;
  let pd=null;
  function draw(){
   const R=G.lots.map(calc),P=pond(R,G.water.well),W=G.water,ws=warnings(R,P);
   $('#galert').innerHTML=ws.map(al).join('');
-  $('#gsum').innerHTML=G.lots.length?`<h3 style="font-family:inherit;font-size:16px;margin-top:6px">Vườn của bạn</h3>`+ws.slice(0,3).map(w=>`<div class="alert ${w.lv}">${svgI(w.lv==='i'?ic.info:ic.warn)}<p><b>${w.t}</b></p></div>`).join('')+`<p style="font-size:15px"><a href="#vuon">Xem chi tiết vườn</a></p>`
+  $('#gsum').innerHTML=G.lots.length?`<h3 style="font-family:inherit;font-size:calc(16px*var(--fs,1));margin-top:6px">Vườn của bạn</h3>`+ws.slice(0,3).map(w=>`<div class="alert ${w.lv}">${svgI(w.lv==='i'?ic.info:ic.warn)}<p><b>${w.t}</b></p></div>`).join('')+`<p style="font-size:calc(15px*var(--fs,1))"><a href="#vuon">Xem chi tiết vườn</a></p>`
    :`<div class="alert i">${svgI(ic.info)}<p>Nhập vườn của bạn ở thẻ <a href="#vuon">Vườn</a> để nhận cảnh báo riêng: nước ao, lượng tưới, xiết nước, mưa dồn.</p></div>`;
   // việc nên làm
   const gt=[];R.forEach((r,i)=>{const l=G.lots[i],nm=esc(l.name||r.c.n);
@@ -656,7 +676,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
    :`<div class="empty">Chưa có lô nào.<div class="fbar" style="justify-content:center"><button type="button" class="btn" id="ex">Dùng ví dụ (5 sào sầu riêng)</button></div></div>`;
   // bảng tháng
   const ms=[];for(let k=0;k<6;k++)ms.push((mNow-1+k)%12+1);
-  $('#gtable').innerHTML=!G.lots.length?'<p class="muted" style="font-size:15px">Thêm lô để xem bảng.</p>':`<div class="scroll"><table><thead><tr><th>Tháng</th>${G.lots.map((l,i)=>`<th class="n">${esc(l.name||R[i].c.n)}<small>lít/cây/ngày</small></th>`).join('')}<th class="n">Cả vườn<small>m³/tuần</small></th></tr></thead>
+  $('#gtable').innerHTML=!G.lots.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Thêm lô để xem bảng.</p>':`<div class="scroll"><table><thead><tr><th>Tháng</th>${G.lots.map((l,i)=>`<th class="n">${esc(l.name||R[i].c.n)}<small>lít/cây/ngày</small></th>`).join('')}<th class="n">Cả vườn<small>m³/tuần</small></th></tr></thead>
    <tbody>${ms.map(m=>`<tr${m===mNow?' style="font-weight:600"':''}><td>T${m}</td>${R.map(r=>`<td class="n">${dec(r.lday(m))}<small>${ST[stageOf(G.lots[R.indexOf(r)],m)][0]}</small></td>`).join('')}<td class="n">${dec(R.reduce((s,r)=>s+r.trees*r.lday(m)*7/1000,0))}</td></tr>`).join('')}</tbody></table></div>`;
   $('#pondS').textContent=W.pond_m3?`Ao ${fmt(W.pond_m3)} m³, mặt ao ${fmt(W.pond_area)} m²: bốc hơi 1,1 × ET0 (${fmt(Math.round(P.evap))} m³ đến 30/4), cộng mưa rơi xuống ao. Giếng ${W.well} m³/ngày bơm trước, thiếu mới lấy ao. Khí hậu trung bình 1991–2020.`:'Nhập dung tích ao để xem biểu đồ.';
   pd&&pd();
@@ -666,7 +686,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
  const logSorted=()=>G.log.slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  function drawLog(){
   const lots=[...new Set(G.log.map(e=>e.lot||''))];
-  $('#logFilter').innerHTML=G.log.length&&(G.lots.length>1||lots.length>1)?`<label class="chk" style="gap:8px">Xem lô<select id="lf2" style="font:15px 'Be Vietnam Pro',sans-serif;min-height:40px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);padding:0 8px"><option value="*">Tất cả</option><option value="">Cả vườn</option>${G.lots.map(l=>`<option value="${esc(l.id)}"${logLot===l.id?' selected':''}>${esc(l.name||CROPS[l.crop]?.n)}</option>`).join('')}</select></label>`:'';
+  $('#logFilter').innerHTML=G.log.length&&(G.lots.length>1||lots.length>1)?`<label class="chk" style="gap:8px">Xem lô<select id="lf2" style="font:calc(15px*var(--fs,1)) 'Be Vietnam Pro',sans-serif;min-height:40px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);padding:0 8px"><option value="*">Tất cả</option><option value="">Cả vườn</option>${G.lots.map(l=>`<option value="${esc(l.id)}"${logLot===l.id?' selected':''}>${esc(l.name||CROPS[l.crop]?.n)}</option>`).join('')}</select></label>`:'';
   const lf2=$('#lf2');if(lf2){lf2.value=logLot;lf2.onchange=()=>{logLot=lf2.value;logN=15;drawLog()}}
   const all=logSorted().filter(e=>logLot==='*'||(e.lot||'')===logLot),list=all.slice(0,logN),td=vnToday();
   $('#logList').innerHTML=!G.log.length?'<div class="empty">Chưa có ghi chép. Bấm "Ghi việc" mỗi lần bón phân, phun thuốc, tưới hay thu hoạch.</div>'
@@ -676,7 +696,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
     ${ok?`<p style="color:${ok>td?'var(--warn)':'var(--muted)'}">Cách ly ${e.phi} ngày · hái từ ${dl(ok)}${ok>td?` (còn ${dayDiff(td,ok)} ngày)`:''}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}</div>
     <div class="acts"><button type="button" class="btn del sm" data-ldel="${esc(e.id)}">${logDel===e.id?'Chắc xóa?':'Xóa'}</button></div></div>`}).join('')
     +(all.length>logN?`<div class="fbar"><button type="button" class="btn q sm" id="logMore">Xem thêm ${Math.min(15,all.length-logN)} dòng (còn ${all.length-logN})</button></div>`:'')
-    +(!all.length?'<p class="muted" style="font-size:15px">Lô này chưa có ghi chép.</p>':'');
+    +(!all.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Lô này chưa có ghi chép.</p>':'');
   document.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{const id=b.dataset.ldel;if(logDel===id){G.log=G.log.filter(e=>e.id!==id);logDel=null;save();draw()}else{logDel=id;drawLog();setTimeout(()=>{if(logDel===id){logDel=null;drawLog()}},4000)}});
   const mo=$('#logMore');if(mo)mo.onclick=()=>{logN+=15;drawLog()}}
  function openLog(){const td=vnToday();
@@ -689,7 +709,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
    <label>Đơn vị<select name="unit">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></label>
    <label id="phiL" hidden>Cách ly (ngày)<input name="phi" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="Ghi trên nhãn thuốc"></label>
    <label class="wide">Ghi chú<input name="note" maxlength="120" placeholder="Ví dụ: pha 2 bình 200 lít, người phun: anh Tư"></label>
-   <div class="fbar wide"><button type="submit" class="btn">Lưu ghi chép</button><button type="button" class="btn q" id="lgX">Hủy</button><span class="muted" id="lgMsg" style="font-size:14px"></span></div></form>`;
+   <div class="fbar wide"><button type="submit" class="btn">Lưu ghi chép</button><button type="button" class="btn q" id="lgX">Hủy</button><span class="muted" id="lgMsg" style="font-size:calc(14px*var(--fs,1))"></span></div></form>`;
   const f=$('#lgf'),PH={bon:['Tên phân bón','Ví dụ: NPK 20-20-15','kg'],phun:['Tên thuốc','Ví dụ: Ridomil Gold 68WG','ml'],tuoi:['Nguồn nước','Ví dụ: ao, giếng','m³'],tia:['Việc cụ thể','Ví dụ: tỉa cành tăm, phát cỏ','cây'],thu:['Sản phẩm','Ví dụ: sầu riêng loại 1','kg'],khac:['Việc','Ví dụ: sửa đường ống','kg']};
   const sync=()=>{const p=PH[f.act.value];$('#itemL').textContent=p[0];f.item.placeholder=p[1];f.unit.value=p[2];$('#phiL').hidden=f.act.value!=='phun'};
   f.act.onchange=sync;sync();f.item.focus();
@@ -707,6 +727,18 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   if(dlc){try{await dlc.save({filename:fn,data:csvText()});$('#logMsg').textContent='Đã lưu file CSV (mở bằng Excel).'}catch(e){$('#logMsg').textContent='Chưa lưu file (bạn đã hủy hoặc máy chặn). Có thể bấm "Sao chép".'}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`nhat-ky-vuon-${vnToday()}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
    $('#logMsg').textContent='Đã tạo file CSV (mở bằng Excel). Nếu máy không tải về, bấm "Sao chép" rồi dán vào Excel hoặc Zalo.'}catch(e){$('#logMsg').textContent='Máy không cho tải file: bấm "Sao chép".'}};
+ // ---- sao lưu / nạp lại cả vườn bằng tệp JSON
+ $('#bkSave').onclick=async()=>{const fn=`vuon-hoa-hiep-sao-luu-${vnToday()}.json`,data=JSON.stringify({app:'vuon-hoa-hiep',v:1,saved:new Date().toISOString(),garden:G},null,1);
+  let dlc=null;try{dlc=await withTO(window.claude?.use?.('downloads'),3000)}catch(e){}
+  try{if(dlc)await dlc.save({filename:fn,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+   $('#bkMsg').textContent=`Đã tạo tệp ${fn}: ${G.lots.length} lô, ${G.log.length} dòng nhật ký.`}catch(e){$('#bkMsg').textContent='Chưa lưu được tệp (bạn đã hủy hoặc máy chặn).'}};
+ let bkPending=null;
+ $('#bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),g=j&&(j.garden||j);if(!g||!Array.isArray(g.lots))throw 0;
+   bkPending=g;$('#bkMsg').innerHTML=`Tệp có ${g.lots.length} lô, ${(g.log||[]).length} dòng nhật ký. Nạp sẽ <b>thay</b> số liệu đang có. <button type="button" class="btn sm del" id="bkOk">Thay bằng tệp này</button> <button type="button" class="btn q sm" id="bkNo">Thôi</button>`;
+   $('#bkNo').onclick=()=>{bkPending=null;$('#bkMsg').textContent=''};
+   $('#bkOk').onclick=()=>{G=bkPending;bkPending=null;if(!Array.isArray(G.log))G.log=[];G.water=Object.assign({pond_m3:0,pond_area:0,well:0,soil:'do'},G.water);fillW();save();draw();$('#bkMsg').textContent=`Đã nạp: ${G.lots.length} lô, ${G.log.length} dòng nhật ký.`}}
+  catch(err){$('#bkMsg').textContent='Tệp này không phải tệp sao lưu của Vườn Hòa Hiệp.'}};
  $('#copyLog').onclick=async()=>{if(!G.log.length){$('#logMsg').textContent='Chưa có ghi chép để sao chép.';return}
   const t=csvText().slice(1).replace(/","/g,'\t').replace(/^"|"$/gm,'').replace(/""/g,'"');
   try{await navigator.clipboard.writeText(t);$('#logMsg').textContent=`Đã sao chép ${G.log.length} dòng. Dán vào Excel, Google Sheets hoặc Zalo.`}catch(e){$('#logMsg').textContent='Máy không cho sao chép tự động.'}};
@@ -729,7 +761,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
     rev+=R.trees*e.y*f*ym*e.p*pm/1e6;cost+=R.trees*(f>0?e.c:e.cy)/1000});yrs.push({rev,cost,net:rev-cost})}
   let cum=0;yrs.forEach(o=>{cum+=o.net;o.cum=cum});return yrs}
  function drawEcon(){const crops=[...new Set(G.lots.map(l=>l.crop))];
-  $('#econ').innerHTML=!crops.length?'<p class="muted" style="font-size:15px">Nhập lô ở tab <a href="#vuon">Vườn</a> để tính thu chi.</p>':`<div class="scroll"><table><thead><tr><th>Cây</th><th class="n">Năng suất cây lớn<small>kg/cây/năm</small></th><th class="n">Giá bán<small>đ/kg</small></th><th class="n">Chi phí cây cho trái<small>nghìn đ/cây/năm</small></th><th class="n">Chi phí cây non<small>nghìn đ/cây/năm</small></th></tr></thead><tbody>${crops.map(k=>{const e=eco(k),d=EDEF[k],u=(G.econ||{})[k]||{},inp=(f,v,ph,st)=>`<input data-ek="${k}" data-ef="${f}" type="number" inputmode="decimal" min="0" step="${st}" value="${v??''}" placeholder="${ph}" style="width:7.5em;font:16px 'Be Vietnam Pro',sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);text-align:right">`;
+  $('#econ').innerHTML=!crops.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Nhập lô ở tab <a href="#vuon">Vườn</a> để tính thu chi.</p>':`<div class="scroll"><table><thead><tr><th>Cây</th><th class="n">Năng suất cây lớn<small>kg/cây/năm</small></th><th class="n">Giá bán<small>đ/kg</small></th><th class="n">Chi phí cây cho trái<small>nghìn đ/cây/năm</small></th><th class="n">Chi phí cây non<small>nghìn đ/cây/năm</small></th></tr></thead><tbody>${crops.map(k=>{const e=eco(k),d=EDEF[k],u=(G.econ||{})[k]||{},inp=(f,v,ph,st)=>`<input data-ek="${k}" data-ef="${f}" type="number" inputmode="decimal" min="0" step="${st}" value="${v??''}" placeholder="${ph}" style="width:7.5em;font:calc(16px*var(--fs,1)) 'Be Vietnam Pro',sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);text-align:right">`;
    return `<tr><td>${CROPS[k].n}${!e.p?'<small style="color:var(--danger)">cần nhập giá</small>':!e.pUser&&d.pn?`<small>giá: ${d.pn}</small>`:''}</td><td class="n">${inp('y',u.y,d.y,'any')}</td><td class="n">${inp('p',u.p,e.pUser?'':fmt(d.p())||'nhập giá','100')}</td><td class="n">${inp('c',u.c,d.c,'any')}</td><td class="n">${inp('cy',u.cy,d.cy,'any')}</td></tr>`}).join('')}</tbody></table></div>`;
   document.querySelectorAll('[data-ek]').forEach(i=>i.onchange=()=>{G.econ=G.econ||{};const k=i.dataset.ek;G.econ[k]=G.econ[k]||{};G.econ[k][i.dataset.ef]=i.value===''?null:Math.max(0,num(i.value));save();drawEcon();drawCash();$('#econMsg').textContent='Đã lưu'});}
  function drawCash(){const yrs=cash(sc),has=G.lots.length;
