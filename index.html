@@ -210,6 +210,10 @@ ul{padding-left:20px;margin:0}
 .share{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .share img{flex:none;border-radius:var(--r-sm);background:#fff;padding:4px;border:1px solid var(--border)}
 .share>div{flex:1 1 260px}
+.qrbig{border:0;border-radius:var(--r-lg);padding:20px;max-width:min(92vw,420px);background:var(--surface);color:var(--text);text-align:center}
+.qrbig::backdrop{background:rgb(0 0 0/.55)}
+.qrbig img{width:100%;height:auto;display:block;margin-bottom:12px;-webkit-touch-callout:default;user-select:auto}
+.qrbig p{font-size:calc(15px*var(--fs,1));margin-bottom:10px}
 .empty{border:1px dashed var(--border);border-radius:var(--r-md);padding:18px;text-align:center;color:var(--muted);font-size:calc(15px*var(--fs,1))}
 .loading{padding:60px 16px;text-align:center;color:var(--muted)}
 footer{border-top:1px solid var(--border);padding:24px 0;font-size:calc(14px*var(--fs,1));color:var(--muted)}
@@ -245,6 +249,13 @@ footer{border-top:1px solid var(--border);padding:24px 0;font-size:calc(14px*var
 {
 const $=s=>document.querySelector(s);
 const PUB='https://072forester-netizen.github.io/vuon-hoa-hiep/';
+// ---- lưu ảnh QR: điện thoại thì mở bảng chia sẻ (Lưu ảnh, gửi Zalo); không được thì hiện ảnh lớn để giữ ngón tay lưu
+document.addEventListener('click',async e=>{if(e.target.id!=='qrDl')return;const m=$('#cpMsg');
+ try{const b=await fetch('qr.png').then(r=>{if(!r.ok)throw 0;return r.blob()}),f=new File([b],'ma-qr-vuon-hoa-hiep.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Vườn Hòa Hiệp',text:PUB});m.textContent='';return}catch(err){if(err.name==='AbortError')return}}}catch(err){}
+ const d=document.createElement('dialog');d.className='qrbig';
+ d.innerHTML=`<img src="qr.png" alt="Mã QR mở trang Vườn Hòa Hiệp"><p><b>Giữ ngón tay lên ảnh</b> rồi chọn "Lưu ảnh" (hoặc "Tải hình ảnh xuống"). Trên máy tính: bấm chuột phải, "Lưu hình ảnh".</p><p class="muted" style="word-break:break-all">${PUB}</p><button type="button" class="btn">Đóng</button>`;
+ document.body.appendChild(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.close()};d.showModal()});
 document.addEventListener('click',async e=>{if(e.target.id!=='cpUrl')return;const m=$('#cpMsg');
  try{await navigator.clipboard.writeText(PUB);m.textContent='Đã sao chép, dán vào Zalo để gửi.'}catch(err){m.textContent='Máy không cho sao chép: giữ ngón tay lên link ở trên để chép.'}});
 // ---- chữ to: nhớ trên máy
@@ -532,7 +543,7 @@ function render(D,P){
   <div><h2>Chia sẻ cho bà con</h2>
    <p class="muted" style="margin:6px 0 10px">Quét mã bằng Zalo hoặc máy ảnh điện thoại để mở trang. Không cần tài khoản. Mở xong, chọn "Thêm vào màn hình chính" để dùng như ứng dụng, cả khi mất mạng.</p>
    <p style="font-weight:600;word-break:break-all">${esc(PUB)}</p>
-   <div class="fbar"><a class="btn sm" href="qr.png" download="ma-qr-vuon-hoa-hiep.png" style="display:inline-flex;align-items:center;text-decoration:none">Tải ảnh QR để in</a><button type="button" class="btn q sm" id="cpUrl">Sao chép link</button><span class="muted" id="cpMsg" style="font-size:calc(14px*var(--fs,1))"></span></div>
+   <div class="fbar"><button type="button" class="btn sm" id="qrDl">Lưu ảnh QR để in</button><button type="button" class="btn q sm" id="cpUrl">Sao chép link</button><span class="muted" id="cpMsg" style="font-size:calc(14px*var(--fs,1))"></span></div>
   </div>
  </div>
  <div style="margin-top:12px">
