@@ -11,7 +11,7 @@
 <meta name="claude:search" content="Web nông nghiệp cho bà con trồng sầu riêng và hồ tiêu, số liệu thời tiết và giá thật. Năm thẻ: Hôm nay, Vườn của tôi, Thời tiết và mùa vụ, Giá và tiền, Cẩm nang, với giờ phun thuốc, cân đối nước ao, rủi ro mưa theo đợt 10 ngày, giá tiêu và phân bón có nguồn. Giao diện xanh rừng đậm trên nền ngà, điểm vàng, có chế độ tối; giống một cuốn nông lịch kiêm bảng điều khiển thời tiết.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE everyday tool for farmers, calm and premium, numbers first
    IDEA a printed nông lịch (farm almanac) page: today's sheet on top, the month's work below
@@ -234,7 +234,8 @@ ul{padding-left:20px;margin:0}
 .fy summary{cursor:pointer;font-size:calc(15px*var(--fs,1));font-weight:600;padding:6px 0;min-height:40px;display:flex;align-items:center}
 .nw2{white-space:nowrap}.fy td.n{padding-left:4px}
 .fmo{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.fmo svg{width:16px;height:16px;color:var(--good);flex:none}
-#logForm{scroll-margin-top:76px}
+#logForm,#hsForm{scroll-margin-top:76px}
+#voiceLog{display:inline-flex;align-items:center;gap:6px}#voiceLog[hidden]{display:none}#voiceLog.on{background:var(--danger);color:#fff;border-color:var(--danger)}
 .galert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);margin-bottom:8px;font-size:calc(16px*var(--fs,1));border:1px solid}
 .galert svg{flex:none;width:22px;height:22px;margin-top:2px}
 .galert b{display:block}
@@ -383,6 +384,44 @@ const sync={};
 function setSt(k,st,txt){sync[k]=[st,txt];const el=$('#sync');el.hidden=false;
  el.innerHTML=Object.keys(SRC).filter(x=>sync[x]).map(x=>`<span class="st ${sync[x][0]}">${SI[sync[x][0]]}${SRC[x]}: ${sync[x][1]}</span>`).join('');
  if(k==='wx'){$('#fresh').classList.toggle('upd',st==='run');if(st==='run')$('#nAt').textContent='đang cập nhật…'}}
+// ---- số liệu cũ hơn 3 giờ: điện thoại tự lấy dự báo Open-Meteo (cùng quy tắc với scripts/build_data.mjs)
+async function liveWx(D){
+ const q='latitude=10.7121&longitude=107.4823&timezone=Asia%2FBangkok',to=ms=>AbortSignal.timeout?{signal:AbortSignal.timeout(ms)}:{};
+ const gj=(u,ms)=>fetch(u,to(ms)).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)));
+ const [fr,er]=await Promise.allSettled([gj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,cloud_cover,uv_index_clear_sky,precipitation&forecast_days=3`,15000),
+  gj(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max,relative_humidity_2m_mean&models=ecmwf_ifs025&forecast_days=15`,20000)]);
+ if(fr.status!=='fulfilled')return null;
+ const N=new Date(),vi=new Date(N.getTime()+7*36e5).toISOString(),TD=vi.slice(0,10),nH=+vi.slice(11,13),cut=`${TD}T${String(nH).padStart(2,'0')}:00`;
+ const vals=a=>a.filter(x=>x!=null),mean=a=>{const v=vals(a);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null},pct=(a,p)=>{const v=vals(a).sort((x,y)=>x-y);if(!v.length)return null;const k=(v.length-1)*p,f=Math.floor(k),c=Math.min(f+1,v.length-1);return v[f]+(v[c]-v[f])*(k-f)};
+ const r1=x=>x==null?null:Math.round(x*10)/10,r0=x=>x==null?null:Math.round(x);
+ const WD=['CN','T2','T3','T4','T5','T6','T7'],dlab=s=>{const d=new Date(s+'T00:00:00Z');return `${WD[d.getUTCDay()]} ${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}`};
+ const addD1=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+ const h=fr.value.hourly,hourly=[];
+ h.time.forEach((t,i)=>{if(t<cut)return;hourly.push({date:t.slice(0,10),hour:+t.slice(11,13),temp:r1(h.temperature_2m[i]),rh:r0(h.relative_humidity_2m[i]),wind:r0(h.wind_speed_10m[i]),cloud:r0(h.cloud_cover[i]),uv:r1(h.uv_index_clear_sky[i]),rain:r1(h.precipitation[i+1]??0)})});
+ if(!hourly.length)return null;
+ hourly.forEach((x,i)=>{const nx=hourly.slice(i,i+4).reduce((a,y)=>a+(y.rain||0),0),nx2=hourly.slice(i,i+3).reduce((a,y)=>a+(y.rain||0),0),why=[];
+  if(x.hour<6||x.hour>17){x.spray='dem';x.why='ngoài giờ phun';return}
+  const good=x.wind>=3&&x.wind<=10&&(x.temp||0)<=32&&x.rh>=50&&x.rh<=95&&nx<.2,fair=x.wind<=15&&(x.temp||0)<=34&&nx2<.5;
+  x.spray=good?'tot':fair?'tam':'khong';
+  if(x.wind>10)why.push(`gió ${x.wind}`);if(x.wind<3)why.push('lặng gió');if((x.temp||0)>32)why.push(`${Math.round(x.temp)}°C`);if(x.rh<50)why.push(`ẩm ${x.rh}%`);if(x.rh>95)why.push('lá ướt sương');if(nx>=.2)why.push('sắp mưa');
+  x.why=why.join(', ')||'gió nhẹ, mát'});
+ const sd=nH<17?TD:addD1(TD,1),hs=[];
+ for(let k=6;k<=17;k++){const x=hourly.find(o=>o.date===sd&&o.hour===k);hs.push(x?{hour:k,spray:x.spray,why:x.why,temp:x.temp,wind:x.wind,rh:x.rh}:{hour:k,spray:'qua',why:'đã qua'})}
+ const blocks=cl=>{const o=[];let c=null;for(const x of hs){if(cl.includes(x.spray)){if(c&&c[1]===x.hour-1)c[1]=x.hour;else o.push(c=[x.hour,x.hour])}else c=null}return o.map(([a,b])=>`${a}–${b+1}h`)};
+ let daily=null;
+ if(er.status==='fulfilled'){const xd=er.value.daily,mem=v=>Object.keys(xd).filter(k=>k===v||k.startsWith(v+'_member'));
+  const PM=mem('precipitation_sum'),EM=mem('et0_fao_evapotranspiration'),TX=mem('temperature_2m_max'),TN=mem('temperature_2m_min'),WM=mem('wind_speed_10m_max'),RM=mem('relative_humidity_2m_mean');
+  const nrm=new Map(D.daily.filter(x=>x.tmax!=null&&x.tmax_anom!=null).map(x=>[x.date,x.tmax-x.tmax_anom]));
+  daily=[];xd.time.forEach((s,i)=>{const pv=PM.map(k=>xd[k][i]),tv=TX.map(k=>xd[k][i]);if(vals(pv).length<.8*PM.length||vals(tv).length<.8*TX.length)return;
+   const p=vals(pv),tx=mean(tv),txn=nrm.get(s)??D.norm?.[+s.slice(5,7)]?.tx??null;
+   daily.push({date:s,label:dlab(s),tmax:r1(tx),tmax_p10:r1(pct(tv,.1)),tmax_p90:r1(pct(tv,.9)),tmin:r1(mean(TN.map(k=>xd[k][i]))),tmax_anom:r1(tx!=null&&txn!=null?tx-txn:null),rain:r1(mean(p)),rain_p90:r1(pct(p,.9)),
+    prob1:r0(100*p.filter(v=>v>=1).length/p.length),prob10:r0(100*p.filter(v=>v>=10).length/p.length),et0:r1(pct(EM.map(k=>xd[k][i]).filter(v=>v!=null&&v>=0&&v<=15),.5)),wind:r0(mean(WM.map(k=>xd[k][i]))),rh:r0(mean(RM.map(k=>xd[k][i])))})});
+  if(daily.length<7)daily=null}
+ const dd=daily||D.daily.filter(x=>x.date>=TD),f7=dd.slice(0,7),n0=hourly[0];
+ const stats={...D.stats,rain14:r0(dd.reduce((a,x)=>a+(x.rain||0),0)),et014:r0(dd.reduce((a,x)=>a+(x.et0||0),0)),tmax_anom7:r1(mean(f7.map(x=>x.tmax_anom))),max_prob10:f7.reduce((a,x)=>(x.prob10>(a?.prob10??-1)?x:a),null)};
+ return{...D,live:true,generated_iso:N.toISOString(),generated_at:vi.slice(0,16).replace('T',' '),now:{temp:n0.temp,rh:n0.rh,wind:n0.wind,cloud:n0.cloud,uv:n0.uv,rain:n0.rain},
+  spray:{date:sd,label:dlab(sd),hours:hs,good:blocks(['tot']),fair:blocks(['tot','tam'])},daily:dd,stats,
+  sources:{...D.sources,hourly:'Open-Meteo Forecast (điện thoại tự lấy khi số liệu trên web cũ hơn 3 giờ)',daily:daily?D.sources.daily+' (điện thoại tự lấy)':D.sources.daily}}}
 let lastD=null,lastP=null,busy=false,hideT=null;
 const getJ=(f,fresh)=>fetch(f,fresh?{cache:'no-store'}:{}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
 async function load(manual){
@@ -391,7 +430,9 @@ async function load(manual){
  if(manual){Object.keys(sync).forEach(k=>delete sync[k]);setSt('wx','run','đang cập nhật…');setSt('pr','run','đang cập nhật…');setSt('gd','run','đang cập nhật…');
   const gs=$('#gsave');if(gs)gs.innerHTML='<span class="chip"><span class="ring"></span>đang cập nhật…</span>'}
  const [rw,rp]=await Promise.allSettled([getJ('data/web.json',manual),getJ('data/prices.json',manual)]);
- const D=rw.status==='fulfilled'?rw.value:lastD,P=rp.status==='fulfilled'?rp.value:lastP;
+ let D=rw.status==='fulfilled'?rw.value:lastD;const P=rp.status==='fulfilled'?rp.value:lastP;
+ if(D&&lastD?.live&&lastD.generated_iso>D.generated_iso&&(Date.now()-new Date(lastD.generated_iso))/36e5<1)D=lastD;
+ const needLive=D&&!D.live&&(Date.now()-new Date(D.generated_iso))/36e5>=3;
  if(!D||!P){$('#app').innerHTML=`<p class="loading">Không tải được số liệu (${esc((rw.reason||rp.reason||{}).message||'')}). Bấm "Cập nhật" để thử lại.</p>`;
   $('#fresh').classList.remove('upd');$('#nAt').textContent='lỗi số liệu';$('#fresh .dot').style.background='#F0A096';
   if(manual){setSt('wx','err','không tải được');setSt('pr',rp.status==='fulfilled'?'same':'err',rp.status==='fulfilled'?'đã tải':'không tải được');setSt('gd','err','chưa tải')}
@@ -399,7 +440,7 @@ async function load(manual){
  const wxNew=!lastD||lastD.generated_iso!==D.generated_iso,prNew=!lastP||JSON.stringify(lastP.rows)!==JSON.stringify(P.rows)||JSON.stringify(lastP.pepper)!==JSON.stringify(P.pepper);
  const sy=scrollY;resetCharts();const gp=render(D,P);scrollTo(0,sy);
  if(manual){
-  setSt('wx',rw.status!=='fulfilled'?'err':wxNew&&lastD?'ok':'same',rw.status!=='fulfilled'?'lỗi, giữ số cũ':`${wxNew&&lastD?'có số mới':'đã mới nhất'}, chạy lúc ${stamp(D.generated_at)}`);
+  setSt('wx',rw.status!=='fulfilled'?'err':wxNew&&lastD?'ok':'same',rw.status!=='fulfilled'?'lỗi, giữ số cũ':`${wxNew&&lastD?'có số mới':'đã mới nhất'}, ${D.live?'điện thoại tự lấy lúc':'chạy lúc'} ${stamp(D.generated_at)}`);
   const pd=P.rows.map(r=>r.date).sort().at(-1);
   setSt('pr',rp.status!=='fulfilled'?'err':prNew&&lastP?'ok':'same',rp.status!=='fulfilled'?'lỗi, giữ số cũ':`${prNew&&lastP?'có giá mới':'đã mới nhất'}, giá ngày ${dl(pd)}`);
   const gs=$('#gsave');if(gs)gs.innerHTML='<span class="chip"><span class="ring"></span>đang cập nhật…</span>'}
@@ -407,7 +448,11 @@ async function load(manual){
  const g=await gp;
  if(manual){setSt('gd',g==='tk'?'ok':'same',g==='tk'?'đã tải từ tài khoản':'dùng bản lưu trên máy này');hideT=setTimeout(()=>{$('#sync').hidden=true},10000)}
  const gs=$('#gsave');if(gs&&gs.querySelector('.chip'))gs.textContent=!document.querySelector('#lots .lotc')?'':g==='tk'?'Lưu trên tài khoản của bạn':'Lưu trên máy này';
- b.disabled=b2.disabled=false;b.classList.remove('spin');b2.classList.remove('spin');busy=false}
+ b.disabled=b2.disabled=false;b.classList.remove('spin');b2.classList.remove('spin');busy=false;
+ // số liệu web cũ hơn 3 giờ: hiện số cũ trước, lấy dự báo trực tiếp rồi vẽ lại (không bắt người dùng chờ)
+ if(needLive){if(manual)setSt('wx','run','web cũ, đang lấy dự báo trực tiếp…');const L=await liveWx(D).catch(()=>null);
+  if(L&&!busy&&!document.querySelector('#logForm form,#lotForm form,#hsForm form')){lastD=L;const y2=scrollY;resetCharts();await render(L,P);scrollTo(0,y2);if(manual)setSt('wx','ok',`điện thoại tự lấy lúc ${stamp(L.generated_at)}`)}
+  else if(manual&&!L)setSt('wx','err',`không lấy được dự báo trực tiếp, đang dùng số lúc ${stamp(D.generated_at)}`)}}
 $('#rf').addEventListener('click',()=>load(true));$('#rf2').addEventListener('click',()=>{load(true);$('.now').scrollIntoView?.({block:'nearest'})});
 load(false);
 
@@ -442,6 +487,14 @@ function render(D,P){
  // việc nên làm (quy tắc)
  const tasks=[];
  tasks.push(sp.good.length?['Phun thuốc đợt này trong khung '+sp.good.join(', '),`Gió 3–10 km/h, ≤32°C, không mưa 3 giờ sau (${dl(sp.date)}).`,'danger','Hôm nay']:['Hoãn phun thuốc nếu chưa gấp',`${dl(sp.date)} không có giờ đạt chuẩn: ${esc(sp.hours.filter(h=>h.spray!=='qua').map(h=>h.why).filter((v,i,a)=>a.indexOf(v)===i).slice(0,2).join('; '))}.`,'warn','Hôm nay']);
+ // nguy cơ bệnh theo dự báo 7 ngày (quy tắc đơn giản, tham khảo)
+ {const td0=D.daily.filter(x=>x.date>=new Date(Date.now()+7*36e5).toISOString().slice(0,10)).slice(0,7);
+  let run=0,mx=0;td0.forEach(x=>{run=(x.rain||0)>=5||(x.prob10||0)>=50?run+1:0;mx=Math.max(mx,run)});
+  const sum=Math.round(td0.reduce((a,x)=>a+(x.rain||0),0)),hum=td0.filter(x=>(x.rh||0)>=85).length,hot=td0.filter(x=>(x.tmax||0)>=33&&(x.rain||0)<1&&(x.rh??100)<75).length;
+  const why=`${mx>=2?mx+' ngày mưa liền, ':''}${sum} mm trong 7 ngày${hum?`, ${hum} ngày ẩm ≥ 85%`:''}`;
+  if(mx>=3||(sum>=60&&hum>=3))tasks.push(['Phòng nấm Phytophthora: mưa ẩm kéo dài',`${why}. Sầu riêng: khơi rãnh thoát nước, xem gốc và thân có chảy mủ không. Tiêu: không xới gốc, rắc vôi quanh gốc, nhổ bỏ dây héo. Phun hay quét thuốc gốc đồng hoặc phosphonate theo nhãn, vào giờ phun tốt.`,'danger','7 ngày tới']);
+  else if(mx>=2||sum>=30)tasks.push(['Theo dõi xì mủ sầu riêng, chết nhanh tiêu',`${why}. Giữ gốc thoát nước, không để đọng nước quanh gốc.`,'warn','7 ngày tới']);
+  if(hot>=4)tasks.push(['Coi chừng nhện đỏ, bọ trĩ: nắng nóng khô',`${hot} ngày từ 33°C, không mưa, ẩm thấp. Xem mặt dưới lá non và đọt hoa; tưới giữ ẩm vừa đủ.`,'warn','Tuần này'])}
  const tasksTail=[];tasksTail.push(['Đo mực nước ao, kiểm tra máy bơm',`Mùa khô còn khoảng ${Math.round((new Date(today.getFullYear()+(mNow>4?1:0),3,30)-today)/864e5)} ngày tới 30/4.`,'good','Khi rảnh']);
 
  $('#app').innerHTML=`
@@ -529,8 +582,15 @@ function render(D,P){
   <p class="src">Sầu riêng: lượng N, P₂O₅, K₂O mỗi năm và tỷ lệ từng lần bón theo <a href="https://khuyennong.lamdong.gov.vn/UpLoaded/files/2025/STHDKT%20canh%20tac%20sau%20rieng.pdf">Sổ tay canh tác sầu riêng theo VietGAP</a> của Cục Trồng trọt, Bộ NN&amp;PTNT (bảng 1 và 2), lấy mức giữa; cây 5–12 năm tăng dần theo tuổi. Đổi ra phân đơn: urê 46% N, lân super 16% P₂O₅, kali đỏ 60% K₂O; dùng NPK thì quy theo hàm lượng in trên bao. Tháng ghi trong lịch là lúc thường gặp ở Hòa Hiệp; bón theo giai đoạn thật của cây (đọt già, hoa nhú, đậu quả). Tiêu: ước tính 0,8–1,2 kg NPK/trụ/năm chia 4 lần trong mùa mưa. Cây đang bệnh thì trị xong mới bón. Lần bón có dấu tích tròn là đã ghi "Bón phân" trong Nhật ký.</p>
  </div>
  <div class="card" style="margin-top:12px">
-  <div class="head"><h2>Nhật ký vườn</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addLog">Ghi việc</button><button type="button" class="btn q sm" id="csv">Tải file</button><button type="button" class="btn q sm" id="copyLog">Sao chép</button></div></div>
+  <div class="head"><h2>Nhắc việc</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="ntOn" hidden>Bật thông báo</button><button type="button" class="btn q sm" id="icsDl">Thêm vào lịch điện thoại</button></div></div>
+  <p class="muted" id="ntSt" style="font-size:calc(15px*var(--fs,1));margin-bottom:6px"></p>
+  <div id="rmList"></div>
+  <p class="src">Thông báo hiện khi bạn mở trang (hoặc trang đang mở chạy nền), mỗi việc một lần. Muốn được nhắc cả khi không mở trang: bấm "Thêm vào lịch điện thoại", mở tệp .ics để lịch của máy nhắc lúc 7 giờ sáng. Ngày bón trong lịch là ngày gợi ý (mùng 5, lần thứ hai mùng 19); chỉnh theo cây.</p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="head"><h2>Nhật ký vườn</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addLog">Ghi việc</button><button type="button" class="btn q sm" id="voiceLog" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Nói để ghi</span></button><button type="button" class="btn q sm" id="csv">Tải file</button><button type="button" class="btn q sm" id="hsBtn">Hồ sơ PDF</button><button type="button" class="btn q sm" id="copyLog">Sao chép</button></div></div>
   <p class="muted" style="font-size:calc(15px*var(--fs,1));margin-bottom:8px">Ghi ngày, lô, việc, tên thuốc hay phân và liều lượng: đủ cho hồ sơ mã số vùng trồng, VietGAP. Phun thuốc có ghi thời gian cách ly thì trang nhắc ngày được hái.</p>
+  <div id="hsForm"></div>
   <div id="logForm"></div>
   <div class="fbar" id="logFilter" style="margin:0 0 4px"></div>
   <div id="logList"></div>
@@ -833,7 +893,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   $('#pondS').textContent=W.pond_m3?`Ao ${fmt(W.pond_m3)} m³, mặt ao ${fmt(W.pond_area)} m²: bốc hơi 1,1 × ET0 (${fmt(Math.round(P.evap))} m³ đến 30/4), cộng mưa rơi xuống ao. Giếng ${W.well} m³/ngày bơm trước, thiếu mới lấy ao. Khí hậu trung bình 1991–2020.`:'Nhập dung tích ao để xem biểu đồ.';
   pd&&pd();
   $('#gsave').textContent=G.lots.length||G.log.length?`Lưu trên ${where}`:'';
-  drawFert();drawLog();drawCost();bind()}
+  drawFert();drawRemind();notifyDue();drawLog();drawCost();bind()}
  // ---- nhật ký vườn
  const logSorted=()=>G.log.slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  function drawLog(){
@@ -868,7 +928,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   f.cost.oninput=()=>{const d=f.cost.value.replace(/\D/g,'').slice(0,12);f.cost.value=d?fmt(+d):''};
   if(pre){if(pre.lot!=null)f.lot.value=pre.lot;if(pre.act)f.act.value=pre.act}
   f.act.onchange=sync;sync();
-  if(pre){if(pre.item)f.item.value=pre.item;if(pre.qty)f.qty.value=pre.qty;if(pre.unit)f.unit.value=pre.unit;if(pre.note)f.note.value=pre.note;f.cost.focus({preventScroll:true})}else f.item.focus();
+  if(pre){if(pre.date)f.date.value=pre.date;if(pre.cost)f.cost.value=fmt(pre.cost);if(pre.item)f.item.value=pre.item;if(pre.qty)f.qty.value=pre.qty;if(pre.unit)f.unit.value=pre.unit;if(pre.note)f.note.value=pre.note;f.cost.focus({preventScroll:true})}else f.item.focus();
   $('#lgX').onclick=()=>{$('#logForm').innerHTML=''};
   f.onsubmit=e=>{e.preventDefault();const v={id:'g'+Date.now().toString(36),date:f.date.value,lot:f.lot.value,act:f.act.value,item:f.item.value.trim(),qty:Math.max(0,num(f.qty.value)),unit:f.unit.value,phi:f.act.value==='phun'?Math.max(0,Math.round(num(f.phi.value))):0,cost:+f.cost.value.replace(/\D/g,'')||0,note:f.note.value.trim()};
    if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||v.date>addD(vnToday(),1)){$('#lgMsg').textContent='Chọn ngày (không quá ngày mai)';return}
@@ -878,6 +938,107 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   return '﻿'+[['Ngày','Lô','Việc','Tên vật tư / việc','Lượng','Đơn vị','Số tiền (đ)','Cách ly (ngày)','Được hái từ','Ghi chú'].map(q).join(','),
    ...logSorted().reverse().map(e=>[e.date.split('-').reverse().join('/'),lotName(e.lot),ACT[e.act]?.[0]||e.act,e.item,e.qty||'',e.qty?e.unit:'',e.cost||'',e.phi||'',e.phi?addD(e.date,e.phi).split('-').reverse().join('/'):'',e.note].map(q).join(','))].join('\r\n')};
  $('#addLog').onclick=openLog;
+
+ // ---- nhắc việc: thông báo khi mở trang + tệp lịch .ics
+ async function saveAny(fn,data,type,msg){let dlc=null;try{dlc=await withTO(window.claude?.use?.('downloads'),3000)}catch(e){}
+  try{if(dlc){await dlc.save({filename:fn,data});return true}
+   const f=new File([data],fn,{type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:fn});return true}catch(e){if(e.name==='AbortError')return false}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}catch(e){msg&&(msg.textContent='Máy không cho lưu tệp.');return false}}
+ function remindItems(){const td=vnToday(),cy=+td.slice(0,4),out=[];
+  G.lots.forEach(l=>{const f=fertPlan(l);if(!f)return;const nm=l.name||CROPS[l.crop].n;
+   for(let k=0;k<12;k++){const m=(mNow-1+k)%12+1,y=cy+(mNow-1+k>=12?1:0),rs=f.rows.filter(r=>r.m===m);
+    rs.forEach((r,rank)=>{if(k===0&&r.done)return;let d=`${y}-${String(m).padStart(2,'0')}-${String(5+14*rank).padStart(2,'0')}`;if(d<td){if(k!==0)return;d=td}
+     out.push({id:`bon-${l.id}-${y}${m}-${rank}`,date:d,t:`Bón phân ${nm}: ${r.t}`,b:`Cả lô: ${ptsT(r.parts,f.trees).join(', ')}. ${r.why}`})})}});
+  G.log.filter(e=>e.act==='phun'&&e.phi>0).forEach(e=>{const d=addD(e.date,e.phi);if(d>=td)out.push({id:`cl-${e.id}`,date:d,t:`Hết cách ly: ${lotName(e.lot)} được hái`,b:`Phun ${e.item||'thuốc'} ngày ${dl(e.date)}, cách ly ${e.phi} ngày.`})});
+  return out.sort((a,b)=>a.date.localeCompare(b.date))}
+ const NTK='vhh-notified';
+ async function notifyDue(){if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const td=vnToday();let done={};try{done=JSON.parse(localStorage.getItem(NTK)||'{}')}catch(e){}
+  const due=remindItems().filter(x=>x.date<=td&&!done[x.id]);if(!due.length)return;
+  const reg=await navigator.serviceWorker?.getRegistration?.().catch(()=>null);
+  for(const x of due.slice(0,3)){try{if(reg)await reg.showNotification(x.t,{body:x.b,tag:x.id,icon:'icon-192.png',badge:'icon-192.png'});else new Notification(x.t,{body:x.b,tag:x.id,icon:'icon-192.png'});done[x.id]=td}catch(e){}}
+  const keep={};Object.entries(done).forEach(([k,v])=>{if(v>=addD(td,-60))keep[k]=v});localStorage.setItem(NTK,JSON.stringify(keep))}
+ function drawRemind(){const it=remindItems().filter(x=>x.date<=addD(vnToday(),31)),td=vnToday();
+  $('#rmList').innerHTML=!G.lots.length&&!G.log.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Thêm lô ở trên để có lịch nhắc.</p>':!it.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Không có việc cần nhắc trong 30 ngày tới.</p>'
+   :it.slice(0,8).map(x=>`<div class="lotc"><div><h3 style="font-size:calc(16px*var(--fs,1))">${x.date===td?'Hôm nay':dl(x.date)} · ${esc(x.t)}</h3><p>${esc(x.b)}</p></div></div>`).join('');
+  const ok='Notification' in window,b=$('#ntOn'),st=$('#ntSt');
+  if(!ok){b.hidden=true;st.textContent='Trình duyệt này không hỗ trợ thông báo (thường gặp trong Zalo). Dùng nút "Thêm vào lịch điện thoại".'}
+  else if(Notification.permission==='granted'){b.hidden=true;st.textContent='Đã bật thông báo trên máy này.'}
+  else if(Notification.permission==='denied'){b.hidden=true;st.textContent='Máy đang chặn thông báo của trang. Mở cài đặt trình duyệt, cho phép thông báo rồi tải lại trang.'}
+  else{b.hidden=false;st.textContent='Bật để máy báo khi tới lần bón phân hoặc hết ngày cách ly. Trên iPhone, cần "Thêm vào màn hình chính" trước.'}}
+ $('#ntOn').onclick=async()=>{try{const r=await Notification.requestPermission();drawRemind();if(r==='granted'){navigator.serviceWorker?.getRegistration?.().then(g=>g?.showNotification('Vườn Hòa Hiệp',{body:'Đã bật nhắc việc. Máy sẽ báo khi tới lần bón phân hoặc hết cách ly.',icon:'icon-192.png'}));notifyDue()}}catch(e){$('#ntSt').textContent='Không bật được thông báo trên trình duyệt này.'}};
+ $('#icsDl').onclick=async()=>{const it=remindItems();if(!it.length){$('#ntSt').textContent='Chưa có việc để đưa vào lịch.';return}
+  const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const fold=l=>{const o=[];let b=l;while(new TextEncoder().encode(b).length>73){let k=60;while(new TextEncoder().encode(b.slice(0,k)).length>73)k--;o.push(b.slice(0,k));b=' '+b.slice(k)}o.push(b);return o.join('\r\n')};
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vuon Hoa Hiep//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Vườn Hòa Hiệp'];
+  it.forEach(x=>{const d=x.date.replace(/-/g,''),d2=addD(x.date,1).replace(/-/g,'');L.push('BEGIN:VEVENT',`UID:${x.id}@vuon-hoa-hiep`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${d2}`,`SUMMARY:${esc2(x.t)}`,`DESCRIPTION:${esc2(x.b)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2(x.t)}`,'TRIGGER;RELATED=START:PT7H','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');const ok=await saveAny(`nhac-viec-vuon-${vnToday()}.ics`,L.map(fold).join('\r\n')+'\r\n','text/calendar',$('#ntSt'));
+  if(ok)$('#ntSt').textContent=`Đã tạo tệp lịch: ${it.length} việc trong 12 tháng tới. Mở tệp để thêm vào Lịch của máy.`};
+
+ // ---- hồ sơ nhật ký canh tác (mã số vùng trồng, VietGAP): trang in A4 → "Lưu PDF"
+ function hsHtml(o){const from=o.from,to=o.to,E=G.log.filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+  const d=x=>x.split('-').reverse().join('/'),e2=x=>esc(x??''),q=e=>e.qty?`${dec(e.qty,2)} ${e2(e.unit)}`:'';
+  const tb=(cap,hd,rows)=>`<h2>${cap}</h2><table><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${hd.length}" class="em">Không có ghi chép trong kỳ</td></tr>`}</tbody></table>`;
+  const r=(...c)=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  const lots=G.lots.map(l=>{const c=calc(l);return r(e2(l.name||CROPS[l.crop]?.n),e2(CROPS[l.crop]?.n),e2(l.variety),dec(l.age),`${dec(l.sao)} sào (${fmt(Math.round(l.sao*1000))} m²)`,fmt(c.trees))});
+  const fe=E.filter(e=>e.act==='bon').map(e=>r(d(e.date),e2(lotName(e.lot)),e2(e.item),q(e),e2(e.note))),ph=E.filter(e=>e.act==='phun').map(e=>r(d(e.date),e2(lotName(e.lot)),e2(e.item),q(e),e.phi?e.phi:'',e.phi?d(addD(e.date,e.phi)):'',e2(e.note)));
+  const th=E.filter(e=>e.act==='thu').map(e=>r(d(e.date),e2(lotName(e.lot)),e2(e.item),q(e),e.cost?fmt(e.cost)+' đ':'',e2(e.note))),ot=E.filter(e=>!['bon','phun','thu'].includes(e.act)).map(e=>r(d(e.date),e2(lotName(e.lot)),e2(ACT[e.act]?.[0]||e.act),e2(e.item),q(e),e2(e.note)));
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nhật ký canh tác ${e2(o.name)} ${d(from)}–${d(to)}</title>
+<style>@page{size:A4;margin:14mm 12mm}body{font:11pt/1.4 "Times New Roman",Times,serif;color:#000;margin:0 auto;max-width:190mm;padding:8px}h1{font-size:15pt;text-align:center;margin:6px 0 2px;text-transform:uppercase}.c{text-align:center;margin:0}h2{font-size:12pt;margin:14px 0 4px}table{width:100%;border-collapse:collapse;font-size:10pt;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #000;padding:3px 5px;vertical-align:top;text-align:left}th{background:#eee}td.em{text-align:center;font-style:italic}.info td{border:0;padding:1px 4px}.sig{display:flex;justify-content:space-between;margin-top:24px;text-align:center}.sig div{width:45%}.note{font-size:9.5pt;margin-top:10px}.np{margin:10px 0;text-align:center}@media print{.np{display:none}}</style></head><body>
+<div class="np"><button onclick="print()" style="font-size:16px;padding:10px 18px">In / Lưu PDF</button></div>
+<p class="c"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br>Độc lập – Tự do – Hạnh phúc</p>
+<h1>Sổ nhật ký canh tác</h1><p class="c">Từ ngày ${d(from)} đến ngày ${d(to)}</p>
+<table class="info"><tr><td>Chủ vườn: <b>${e2(o.name)||'....................................'}</b></td><td>Mã số vùng trồng: <b>${e2(o.code)||'....................'}</b></td></tr><tr><td>Địa chỉ: ${e2(o.addr)||'Xã Hòa Hiệp'}</td><td>Điện thoại: ${e2(o.phone)||'....................'}</td></tr></table>
+${tb('1. Thông tin vườn',['Lô','Cây trồng','Giống','Tuổi (năm)','Diện tích','Số cây'],lots)}
+${tb('2. Sử dụng phân bón',['Ngày','Lô','Tên phân bón','Lượng','Ghi chú'],fe)}
+${tb('3. Sử dụng thuốc bảo vệ thực vật',['Ngày','Lô','Tên thuốc','Lượng','Cách ly (ngày)','Được hái từ','Ghi chú'],ph)}
+${tb('4. Thu hoạch và tiêu thụ',['Ngày','Lô','Sản phẩm','Sản lượng','Tiền bán','Ghi chú'],th)}
+${tb('5. Công việc khác (tưới, tỉa cành, làm cỏ, thuê công…)',['Ngày','Lô','Việc','Chi tiết','Lượng','Ghi chú'],ot)}
+<p class="note">Lập từ trang Vườn Hòa Hiệp ngày ${d(vnToday())}. Tên thuốc, liều lượng và thời gian cách ly theo nhãn sản phẩm.</p>
+<div class="sig"><div>Xác nhận của cán bộ kiểm tra<br><i>(ký, ghi rõ họ tên)</i></div><div>Hòa Hiệp, ngày ..... tháng ..... năm ${vnToday().slice(0,4)}<br>Người ghi chép<br><i>(ký, ghi rõ họ tên)</i><br><br><br><br>${e2(o.name)}</div></div></body></html>`}
+ $('#hsBtn').onclick=()=>{const td=vnToday(),P=G.profile||{};
+  $('#hsForm').innerHTML=`<form class="fm" id="hsf" autocomplete="off" style="margin-bottom:12px">
+   <label>Họ tên chủ vườn<input name="owner" maxlength="60" value="${esc(P.name||'')}"></label>
+   <label>Mã số vùng trồng (nếu có)<input name="code" maxlength="40" value="${esc(P.code||'')}"></label>
+   <label>Địa chỉ<input name="addr" maxlength="80" value="${esc(P.addr||'Xã Hòa Hiệp')}"></label>
+   <label>Điện thoại<input name="phone" type="tel" maxlength="20" value="${esc(P.phone||'')}"></label>
+   <label>Từ ngày<input name="from" type="date" value="${addD(td,-364)}" required></label>
+   <label>Đến ngày<input name="to" type="date" value="${td}" required></label>
+   <div class="fbar wide"><button type="submit" class="btn">In / Lưu PDF</button><button type="button" class="btn q" id="hsSave">Tải tệp hồ sơ</button><button type="button" class="btn q" id="hsX">Đóng</button><span class="muted" id="hsMsg" style="font-size:calc(14px*var(--fs,1))"></span></div></form>`;
+  const f=$('#hsf'),get=()=>{const o={name:f.owner.value.trim(),code:f.code.value.trim(),addr:f.addr.value.trim(),phone:f.phone.value.trim(),from:f.from.value,to:f.to.value};G.profile={name:o.name,code:o.code,addr:o.addr,phone:o.phone};save();return o};
+  $('#hsX').onclick=()=>{$('#hsForm').innerHTML=''};
+  $('#hsSave').onclick=async()=>{const o=get();if(await saveAny(`nhat-ky-canh-tac-${o.to}.html`,hsHtml(o),'text/html',$('#hsMsg')))$('#hsMsg').textContent='Đã tạo tệp. Mở tệp bằng Chrome rồi bấm "In / Lưu PDF".'};
+  f.onsubmit=e=>{e.preventDefault();const o=get(),html=hsHtml(o);
+   try{const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const dd=fr.contentWindow.document;dd.open();dd.write(html);dd.close();
+    setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();$('#hsMsg').textContent='Chọn "Lưu dưới dạng PDF" ở hộp in. Không thấy hộp in thì bấm "Tải tệp hồ sơ".'}catch(err){$('#hsMsg').textContent='Máy này không mở được hộp in: bấm "Tải tệp hồ sơ".'}setTimeout(()=>fr.remove(),60000)},300)}
+   catch(err){$('#hsMsg').textContent='Máy này không mở được hộp in: bấm "Tải tệp hồ sơ".'}};
+  f.owner.focus();$('#hsForm').scrollIntoView({behavior:'smooth',block:'start'})};
+ // ---- ghi nhật ký bằng giọng nói (Web Speech, tiếng Việt)
+ const parseVoice=raw=>{let t=' '+raw.toLowerCase().replace(/(\d)\.(\d{3})/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2')+' ',cost=0;const n=x=>parseFloat(x);
+  const take=re=>{const m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
+  let m=take(/(\d+(?:\.\d+)?)\s*triệu(?:\s*(rưỡi|mốt|\d+))?(?:\s*(\d+)\s*(?:nghìn|ngàn|k(?=\s)))?(?:\s*đồng)?/);
+  if(m){cost=n(m[1])*1e6;if(m[2]==='rưỡi')cost+=5e5;else if(m[2]==='mốt')cost+=1e5;else if(m[2])cost+=n(m[2])*(m[2].length===1?1e5:m[2].length===2?1e4:1e3);if(m[3])cost+=n(m[3])*1e3}
+  else if((m=take(/(\d+(?:\.\d+)?)\s*(?:nghìn|ngàn|k(?=\s))(?:\s*đồng)?/)))cost=n(m[1])*1e3;
+  else if((m=take(/(\d{4,})\s*(?:đồng|đ)(?=\s)/)))cost=n(m[1]);
+  const acts=[['cong',/thuê/],['thu',/thu hoạch|hái|bán/],['phun',/phun|xịt/],['bon',/bón|phân/],['tuoi',/tưới/],['tia',/tỉa|cỏ/],['cong',/công/]];
+  const act=(acts.find(([,re])=>re.test(t))||['khac'])[0];
+  const UM={bao:'bao',kg:'kg',ký:'kg',kí:'kg',lít:'lít',chai:'chai',gói:'gói',ml:'ml',công:'công',cây:'cây',khối:'m³'};
+  let qty=0,unit='';if((m=take(/(\d+(?:\.\d+)?)\s*(bao|kg|ký|kí|lít|chai|gói|ml|công|cây|khối)(?=\s)/))){qty=n(m[1]);unit=UM[m[2]]}
+  let item='';if((m=raw.toLowerCase().match(/npk[\s\d\-.]*|urê|ure|lân|kali|phân (?:chuồng|hữu cơ|gà|bò|dê)|vôi/)))item=m[0].trim().replace(/^npk/,'NPK').replace(/^ure$/,'urê');
+  const lc=raw.toLowerCase();let lot=G.lots.find(l=>l.name&&lc.includes(l.name.toLowerCase()));
+  if(!lot){const cs=G.lots.filter(l=>lc.includes((CROPS[l.crop]?.n||'@').toLowerCase()));if(cs.length===1)lot=cs[0]}
+  const td=vnToday(),date=/hôm kia/.test(lc)?addD(td,-2):/hôm qua/.test(lc)?addD(td,-1):td;
+  return{date,act,item,qty,unit:unit||undefined,cost,lot:lot?lot.id:(G.lots.length===1?G.lots[0].id:''),note:raw.trim().slice(0,120)}};
+ {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,vb=$('#voiceLog');
+  if(SR&&vb){vb.hidden=false;let rec=null;const lbl=vb.querySelector('span');
+   vb.onclick=()=>{if(rec){rec.stop();return}
+    rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.maxAlternatives=1;lbl.textContent='Đang nghe… bấm để dừng';vb.classList.add('on');
+    $('#logMsg').textContent='Nói ví dụ: "hôm nay bón 2 bao NPK 20-20-15 lô sầu riêng hết 1 triệu rưỡi".';
+    rec.onresult=e=>{const txt=e.results[0][0].transcript,v=parseVoice(txt);openLog(v);$('#logMsg').textContent=`Đã nghe: “${txt}”. Xem lại các ô rồi bấm "Lưu ghi chép".`;$('#logForm').scrollIntoView({behavior:'smooth',block:'start'})};
+    rec.onerror=e=>{$('#logMsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Máy chưa cho trang dùng micro. Cho phép micro trong cài đặt trình duyệt rồi thử lại.':e.error==='no-speech'?'Chưa nghe thấy gì. Bấm lại rồi nói gần máy hơn.':'Không nhận được giọng nói ('+e.error+'). Bấm "Ghi việc" để gõ tay.'};
+    rec.onend=()=>{rec=null;lbl.textContent='Nói để ghi';vb.classList.remove('on')};
+    try{rec.start()}catch(err){rec=null;lbl.textContent='Nói để ghi';vb.classList.remove('on')}}}}
+
  $('#csv').onclick=async()=>{if(!G.log.length){$('#logMsg').textContent='Chưa có ghi chép để tải.';return}
   const fn=`nhat-ky-vuon-${vnToday()}.csv`;let dlc=null;try{dlc=await withTO(window.claude?.use?.('downloads'),3000)}catch(e){}
   if(dlc){try{await dlc.save({filename:fn,data:csvText()});$('#logMsg').textContent='Đã lưu file CSV (mở bằng Excel).'}catch(e){$('#logMsg').textContent='Chưa lưu file (bạn đã hủy hoặc máy chặn). Có thể bấm "Sao chép".'}return}
