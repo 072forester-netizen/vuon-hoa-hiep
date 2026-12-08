@@ -313,12 +313,13 @@
    "where": "EVN miền Nam",
    "low": 1901,
    "high": 3456,
-   "unit": "đ/kWh chưa VAT",
+   "unit": "đ/kWh gồm VAT",
    "date": "2026-11-01",
    "change": "",
-   "note": "0–700 kWh; bậc 5 chưa xác nhận; cộng VAT 8%",
+   "note": "0–700 kWh; bậc 5 chưa xác nhận",
    "source": "EVN/Bộ Công Thương (QĐ 2892/QĐ-BCT)",
-   "url": "https://cafef.vn/thong-tin-moi-nhat-ve-gia-ban-le-dien-sinh-hoat-theo-5-bac-188261104132000865.chn"
+   "url": "https://cafef.vn/thong-tin-moi-nhat-ve-gia-ban-le-dien-sinh-hoat-theo-5-bac-188261104132000865.chn",
+   "vat": 0.08
   }
  ],
  "pepper_note": "Đến 1/12/2026 theo Báo Văn Hóa; từ 7/12/2026 theo giatieu.com."

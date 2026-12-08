@@ -482,7 +482,7 @@ function render(D,P){
  const head=sp.good.length?`Phun thuốc tốt nhất ${sp.good.join(' và ')}.`:sp.fair.length?`Không có giờ phun lý tưởng; tạm được ${sp.fair.join(', ')}.`:'Không nên phun thuốc: gió mạnh hoặc sắp mưa.';
  const tx=D.daily.find(x=>x.date===sp.date);
  const pT=P.rows.find(r=>r.id==='tieu'),pS=P.rows.find(r=>r.id==='srd_thai')||P.rows.find(r=>r.id==='sr_thai');
- const price=r=>r.low===r.high?fmt(r.low):`${fmt(r.low)}–${fmt(r.high)}`;
+ const price=r=>{const k=r.vat?1+r.vat:1,lo=Math.round(r.low*k),hi=Math.round(r.high*k);return lo===hi?fmt(lo):`${fmt(lo)}–${fmt(hi)}`};
  // cảnh báo
  const alerts=[];
  if(S.rain30_anom<=-30)alerts.push(['d',ic.warn,`Mưa 30 ngày qua ${S.rain30} mm, ít hơn bình thường ${-S.rain30_anom}%. Trận mưa ≥10 mm gần nhất ${dl(S.last_rain10)}.`]);
