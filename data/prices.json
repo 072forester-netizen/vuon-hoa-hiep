@@ -313,7 +313,7 @@
    "where": "EVN miền Nam",
    "low": 1901,
    "high": 3456,
-   "unit": "đ/kWh gồm VAT",
+   "unit": "đ/kWh đã tính thuế VAT 8%",
    "date": "2026-11-01",
    "change": "",
    "note": "0–700 kWh; bậc 5 chưa xác nhận",
