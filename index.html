@@ -251,10 +251,15 @@ const $=s=>document.querySelector(s);
 const PUB='https://072forester-netizen.github.io/vuon-hoa-hiep/';
 // ---- lưu ảnh QR: điện thoại thì mở bảng chia sẻ (Lưu ảnh, gửi Zalo); không được thì hiện ảnh lớn để giữ ngón tay lưu
 document.addEventListener('click',async e=>{if(e.target.id!=='qrDl')return;const m=$('#cpMsg');
+ let note='';
  try{const b=await fetch('qr.png').then(r=>{if(!r.ok)throw 0;return r.blob()}),f=new File([b],'ma-qr-vuon-hoa-hiep.png',{type:'image/png'});
+  // trong ứng dụng Claude / claude.ai: dùng chức năng lưu tệp của Claude
+  let dlc=null;try{dlc=await withTO(window.claude?.use?.('downloads'),3000)}catch(err){}
+  if(dlc){try{await dlc.save({filename:'ma-qr-vuon-hoa-hiep.png',data:b});m.textContent='Đã lưu ảnh QR.';return}
+   catch(err){if(err?.code==='declined')return;note=err?.code==='host_unavailable'?'Ứng dụng Claude trên máy này không lưu được tệp. Mở link bằng Chrome hoặc Safari để lưu ảnh, hoặc chụp màn hình ảnh dưới đây.':''}}
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Vườn Hòa Hiệp',text:PUB});m.textContent='';return}catch(err){if(err.name==='AbortError')return}}}catch(err){}
  const d=document.createElement('dialog');d.className='qrbig';
- d.innerHTML=`<img src="qr.png" alt="Mã QR mở trang Vườn Hòa Hiệp"><p><b>Giữ ngón tay lên ảnh</b> rồi chọn "Lưu ảnh" (hoặc "Tải hình ảnh xuống"). Trên máy tính: bấm chuột phải, "Lưu hình ảnh".</p><p class="muted" style="word-break:break-all">${PUB}</p><button type="button" class="btn">Đóng</button>`;
+ d.innerHTML=`<img src="qr.png" alt="Mã QR mở trang Vườn Hòa Hiệp">${note?`<p style="color:var(--warn)">${note}</p>`:''}<p><b>Giữ ngón tay lên ảnh</b> rồi chọn "Lưu ảnh" (hoặc "Tải hình ảnh xuống"). Trên máy tính: bấm chuột phải, "Lưu hình ảnh".</p><p class="muted" style="word-break:break-all">${PUB}</p><button type="button" class="btn">Đóng</button>`;
  document.body.appendChild(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.onclick=ev=>{if(ev.target===d)d.close()};d.showModal()});
 document.addEventListener('click',async e=>{if(e.target.id!=='cpUrl')return;const m=$('#cpMsg');
  try{await navigator.clipboard.writeText(PUB);m.textContent='Đã sao chép, dán vào Zalo để gửi.'}catch(err){m.textContent='Máy không cho sao chép: giữ ngón tay lên link ở trên để chép.'}});
