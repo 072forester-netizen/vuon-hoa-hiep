@@ -279,6 +279,46 @@
    "source": "Thị trường Tài chính Tiền tệ",
    "url": "https://thitruongtaichinhtiente.vn/gia-dau-diesel-giam-manh-xang-e5-giam-180-dong-lit-87321.html",
    "note": "Chưa xác minh kỳ điều hành 3/12."
+  },
+  {
+   "id": "xang_e5",
+   "group": "Nhiên liệu",
+   "item": "Xăng E5 RON 92-II",
+   "where": "Vùng 1 (Bà Rịa–Vũng Tàu)",
+   "low": 17840,
+   "high": 17840,
+   "unit": "đ/lít",
+   "date": "2026-12-06",
+   "change": "−550",
+   "source": "Petrolimex (qua Báo Văn Hóa)",
+   "url": "https://baovanhoa.vn/gia-xang-dau-hom-nay-6-12-2026-petrolimex-ap-dung-bang-tu-ngay-3-12.html"
+  },
+  {
+   "id": "xang_95",
+   "group": "Nhiên liệu",
+   "item": "Xăng E10 RON 95-III",
+   "where": "Vùng 1 (Bà Rịa–Vũng Tàu)",
+   "low": 18580,
+   "high": 18580,
+   "unit": "đ/lít",
+   "date": "2026-12-06",
+   "change": "−470",
+   "source": "Petrolimex (qua Báo Văn Hóa)",
+   "url": "https://baovanhoa.vn/gia-xang-dau-hom-nay-6-12-2026-petrolimex-ap-dung-bang-tu-ngay-3-12.html"
+  },
+  {
+   "id": "dien_sh",
+   "group": "Điện",
+   "item": "Điện sinh hoạt (bậc 1–4)",
+   "where": "EVN miền Nam",
+   "low": 1901,
+   "high": 3456,
+   "unit": "đ/kWh chưa VAT",
+   "date": "2026-11-01",
+   "change": "",
+   "note": "0–700 kWh; bậc 5 chưa xác nhận; cộng VAT 8%",
+   "source": "EVN/Bộ Công Thương (QĐ 2892/QĐ-BCT)",
+   "url": "https://cafef.vn/thong-tin-moi-nhat-ve-gia-ban-le-dien-sinh-hoat-theo-5-bac-188261104132000865.chn"
   }
  ],
  "pepper_note": "Đến 1/12/2026 theo Báo Văn Hóa; từ 7/12/2026 theo giatieu.com."
