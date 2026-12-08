@@ -556,11 +556,12 @@ function render(D,P){
    <p class="src">Nguồn: <a href="${esc(P.pepper_src.url)}">${esc(P.pepper_src.name)}</a>, cập nhật mỗi ngày. ${esc(P.pepper_note||'')}</p>
   </div>
   <div class="card">
-   <div class="head"><h2>Thu chi vườn của bạn 10 năm tới</h2></div>
+   <div class="head"><h2>Thu chi vườn của bạn từng tháng</h2><span class="muted" style="font-size:calc(14px*var(--fs,1))">12 tháng tới</span></div>
    <div class="seg" role="group" aria-label="Kịch bản" id="scen" style="flex-wrap:wrap"><button type="button" aria-pressed="true" data-sc="0">Bình thường</button><button type="button" aria-pressed="false" data-sc="1">Giá −30%</button><button type="button" aria-pressed="false" data-sc="2">Mất mùa −40%</button><button type="button" aria-pressed="false" data-sc="3">Cả hai</button></div>
    <div class="kpis" id="ck" style="margin-top:12px"></div>
    <div class="fig" id="cash"><svg></svg></div>
    <p class="src" id="cashS"></p>
+   <div id="cashT"></div>
   </div>
  </div>
  <div class="card" style="margin-top:12px">
@@ -606,7 +607,7 @@ function render(D,P){
   </div>
  </div>
 </div></section>`;
- $('#foot').textContent=`Vườn Hòa Hiệp v1.1 · thời tiết chạy lúc ${stamp(D.generated_at)} (giờ VN), ERA5 đến ${dl(D.last_obs)} · giá từ báo chí, có ngày và nguồn từng dòng. Thu chi 10 năm tính theo giả định bạn nhập.`;
+ $('#foot').textContent=`Vườn Hòa Hiệp v1.1 · thời tiết chạy lúc ${stamp(D.generated_at)} (giờ VN), ERA5 đến ${dl(D.last_obs)} · giá từ báo chí, có ngày và nguồn từng dòng. Thu chi 12 tháng tính theo giả định bạn nhập.`;
 
  // ---- dự báo
  chart($('#fc'),(W,H)=>{const d=D.daily,m={l:34,r:12,t:18,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b,n=d.length,bw=iw/n;
@@ -825,35 +826,44 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   return axisY(m.l,Wd-m.r,y,niceTicks(0,W.pond_m3,4),t=>fmt(t))+`<polygon points="${m.l},${y(0)} ${pts} ${x(days.length-1)},${y(0)}" fill="var(--info)" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${p.dry?'var(--danger)':'var(--info)'}" stroke-width="2.5"/>`+
   days.map((d,i)=>d.getDate()===1?`<text x="${x(i)}" y="${H-6}" text-anchor="middle">T${d.getMonth()+1}</text>`:'').join('')+
   `<text x="${m.l+6}" y="${m.t-6}">m³ trong ao · ${W.well?'giếng '+W.well+' m³/ngày':'không có giếng'}</text>`});
- // ---- thu chi 10 năm theo vườn thật
+ // ---- thu chi từng tháng (12 tháng tới) theo vườn thật
  const pr=id=>{const r=P.rows.find(x=>x.id===id);return r?r.low:0};
  const EDEF={saurieng:{y:100,p:()=>pr('srd_thai_xo')||pr('sr_thai'),pn:'Thái xô Đông Nam Bộ (bảng giá)',c:1000,cy:300},tieu:{y:2.5,p:()=>pr('tieu'),pn:'tiêu xô BR-VT (bảng giá)',c:70,cy:40},
   nhan:{y:60,p:()=>0,c:300,cy:100},dieu:{y:15,p:()=>0,c:100,cy:50},caphe:{y:3,p:()=>0,c:60,cy:30},caosu:{y:2.7,p:()=>0,c:50,cy:30}};
  const SC=[[1,1,'Bình thường'],[.7,1,'Giá −30%'],[1,.6,'Mất mùa −40%'],[.7,.6,'Giá −30% và mất mùa −40%']];let sc=0;
  const eco=k=>{const d=EDEF[k],u=(G.econ||{})[k]||{},v=(x,dv)=>x===''||x==null||!isFinite(x)?dv:+x;return{y:v(u.y,d.y),p:v(u.p,d.p()),pUser:u.p!=null&&u.p!=='',c:v(u.c,d.c),cy:v(u.cy,d.cy)}};
  const yf=(c,age)=>age<c.ab?0:Math.min(1,(age-c.ab+1)/(c.am-c.ab+2));
- function cash(s){const [pm,ym]=SC[s],yrs=[];
-  for(let y=1;y<=10;y++){let rev=0,cost=0;G.lots.forEach(l=>{const c=CROPS[l.crop],e=eco(l.crop),R=calc(l),f=yf(c,l.age+y-1);
-    rev+=R.trees*e.y*f*ym*e.p*pm/1e6;cost+=R.trees*(f>0?e.c:e.cy)/1000});yrs.push({rev,cost,net:rev-cost})}
-  let cum=0;yrs.forEach(o=>{cum+=o.net;o.cum=cum});return yrs}
+ // tháng thu hoạch (1–12) và hệ số chi phí theo giai đoạn: bón phục hồi, nuôi trái, công thu hoạch tốn hơn; xiết nước ít việc
+ const HV={saurieng:[4,5,6,7],tieu:[2,3],nhan:[7,8],dieu:[2,3,4],caphe:[11,12,1],caosu:[1,4,5,6,7,8,9,10,11,12]};
+ const CW={p:1.6,n:1.3,t:1.2,h:1,x:.6};
+ const costW=k=>{const cal=CROPS[k].cal;if(!cal)return Array(12).fill(1/12);const w=[...cal].map(c=>CW[c]||1),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t)};
+ function cash(s){const [pm,ym]=SC[s],now=new Date(),m0=now.getMonth(),y0=now.getFullYear(),ms=[];
+  for(let i=0;i<12;i++){const mi=(m0+i)%12;ms.push({m:mi+1,y:y0+Math.floor((m0+i)/12),rev:0,cost:0})}
+  G.lots.forEach(l=>{const c=CROPS[l.crop],e=eco(l.crop),R=calc(l),f=yf(c,l.age),hv=HV[l.crop]||[],cw=f>0?costW(l.crop):Array(12).fill(1/12);
+   const revY=R.trees*e.y*f*ym*e.p*pm/1e6,costY=R.trees*(f>0?e.c:e.cy)/1000;
+   ms.forEach(o=>{if(revY&&hv.includes(o.m))o.rev+=revY/hv.length;o.cost+=costY*cw[o.m-1]})});
+  let cum=0;ms.forEach(o=>{o.net=o.rev-o.cost;cum+=o.net;o.cum=cum});return ms}
  function drawEcon(){const crops=[...new Set(G.lots.map(l=>l.crop))];
   $('#econ').innerHTML=!crops.length?'<p class="muted" style="font-size:calc(15px*var(--fs,1))">Nhập lô ở tab <a href="#vuon">Vườn</a> để tính thu chi.</p>':`<div class="scroll"><table><thead><tr><th>Cây</th><th class="n">Năng suất cây lớn<small>kg/cây/năm</small></th><th class="n">Giá bán<small>đ/kg</small></th><th class="n">Chi phí cây cho trái<small>nghìn đ/cây/năm</small></th><th class="n">Chi phí cây non<small>nghìn đ/cây/năm</small></th></tr></thead><tbody>${crops.map(k=>{const e=eco(k),d=EDEF[k],u=(G.econ||{})[k]||{},inp=(f,v,ph,st)=>`<input data-ek="${k}" data-ef="${f}" type="number" inputmode="decimal" min="0" step="${st}" value="${v??''}" placeholder="${ph}" style="width:7.5em;font:calc(16px*var(--fs,1)) 'Be Vietnam Pro',sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);text-align:right">`;
    return `<tr><td>${CROPS[k].n}${!e.p?'<small style="color:var(--danger)">cần nhập giá</small>':!e.pUser&&d.pn?`<small>giá: ${d.pn}</small>`:''}</td><td class="n">${inp('y',u.y,d.y,'any')}</td><td class="n">${inp('p',u.p,e.pUser?'':fmt(d.p())||'nhập giá','100')}</td><td class="n">${inp('c',u.c,d.c,'any')}</td><td class="n">${inp('cy',u.cy,d.cy,'any')}</td></tr>`}).join('')}</tbody></table></div>`;
   document.querySelectorAll('[data-ek]').forEach(i=>i.onchange=()=>{G.econ=G.econ||{};const k=i.dataset.ek;G.econ[k]=G.econ[k]||{};G.econ[k][i.dataset.ef]=i.value===''?null:Math.max(0,num(i.value));save();drawEcon();drawCash();$('#econMsg').textContent='Đã lưu'});}
- function drawCash(){const yrs=cash(sc),has=G.lots.length;
-  $('#ck').innerHTML=!has?'':[['Lãi năm tới',yrs[0].net],['Lãi trung bình mỗi năm',yrs.reduce((s,o)=>s+o.net,0)/10],['Cộng dồn 10 năm',yrs[9].cum]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="color:${k[1]<0?'var(--danger)':'var(--text)'}">${k[1]<0?'−':''}${fmt(Math.abs(Math.round(k[1])))}<small> triệu</small></div></div>`).join('')
-   +(has?`<div class="kpi"><div class="l">Năm bị lỗ</div><div class="v">${yrs.filter(o=>o.net<0).length}<small> / 10</small></div><div class="c">${SC[sc][2]}</div></div>`:'');
+ function drawCash(){const ms=cash(sc),has=G.lots.length,tr=v=>(v<0?'−':'')+fmt(Math.abs(Math.round(v*10)/10));
+  const rev=ms.reduce((a,o)=>a+o.rev,0),cost=ms.reduce((a,o)=>a+o.cost,0),low=ms.reduce((a,o)=>o.cum<a.cum?o:a,ms[0]);
+  $('#ck').innerHTML=!has?'':[['Tổng thu 12 tháng',rev],['Tổng chi 12 tháng',-cost],['Lãi cả năm',rev-cost]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="color:${k[1]<0?'var(--danger)':'var(--text)'}">${tr(k[1])}<small> triệu</small></div></div>`).join('')
+   +(has?`<div class="kpi"><div class="l">Cần vốn nhiều nhất</div><div class="v">${low.cum<0?tr(-low.cum):'0'}<small> triệu</small></div><div class="c">${low.cum<0?'đến hết T'+low.m+'/'+low.y:'không phải bỏ vốn'} · ${SC[sc][2]}</div></div>`:'');
   const miss=[...new Set(G.lots.map(l=>l.crop))].filter(k=>!eco(k).p).map(k=>CROPS[k].n);
-  $('#cashS').textContent=!has?'Nhập lô ở tab Vườn để tính thu chi.':`Cột: lãi (lỗ) từng năm; đường: cộng dồn. Cây cho trái từ năm ${[...new Set(G.lots.map(l=>CROPS[l.crop].n+' '+CROPS[l.crop].ab))].join(', ')} tuổi, đủ sản lượng sau 2–3 năm. Chưa tính tiền đầu tư ban đầu, vay, lãi ngân hàng.${miss.length?' Chưa có giá: '+miss.join(', ')+'.':''}`;
+  const hvTxt=[...new Set(G.lots.map(l=>l.crop))].filter(k=>HV[k]).map(k=>CROPS[k].n+' T'+HV[k].join(', T')).join('; ');
+  $('#cashS').textContent=!has?'Nhập lô ở tab Vườn để tính thu chi.':`Cột xanh: tiền thu; cột đỏ: tiền chi; đường vàng: tiền còn lại cộng dồn từ tháng này. Tiền thu rơi vào tháng thu hoạch (${hvTxt}); chi phí chia theo giai đoạn chăm sóc (tháng bón phục hồi, nuôi trái tốn hơn). Tính theo tuổi cây hiện tại; chưa tính vay, lãi ngân hàng.${miss.length?' Chưa có giá: '+miss.join(', ')+'.':''}`;
+  $('#cashT').innerHTML=!has?'':`<div class="scroll"><table class="cmt"><thead><tr><th>Tháng</th><th class="n">Thu</th><th class="n">Chi</th><th class="n">Lãi (lỗ)</th><th class="n">Cộng dồn</th></tr></thead><tbody>${ms.map(o=>`<tr><td>T${o.m}/${String(o.y).slice(2)}</td><td class="n">${o.rev?tr(o.rev):'—'}</td><td class="n">${tr(o.cost)}</td><td class="n" style="color:${o.net<0?'var(--danger)':'var(--good)'}">${tr(o.net)}</td><td class="n">${tr(o.cum)}</td></tr>`).join('')}</tbody></table></div><p class="src">Đơn vị: triệu đồng.</p>`;
   cdr&&cdr()}
  const cdr=chart($('#cash'),(W,H)=>{if(!G.lots.length)return `<text x="${W/2}" y="${H/2}" text-anchor="middle">Chưa có lô</text>`;
-  const yrs=cash(sc),vals=yrs.flatMap(o=>[o.net,o.cum]),lo=Math.min(0,...vals),hi=Math.max(1,...vals),m={l:56,r:12,t:16,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/10;
+  const ms=cash(sc),vals=ms.flatMap(o=>[o.rev,-o.cost,o.cum]),lo=Math.min(0,...vals),hi=Math.max(1,...vals),m={l:56,r:12,t:24,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/12;
   const x=i=>m.l+bw*(i+.5),y=v=>m.t+ih*(1-(v-lo)/(hi-lo||1));
   return axisY(m.l,W-m.r,y,niceTicks(lo,hi,5),t=>fmt(t))+`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text)" opacity=".5"/>`+
-   yrs.map((o,i)=>`<rect x="${x(i)-bw*.3}" y="${Math.min(y(0),y(o.net))}" width="${bw*.6}" height="${Math.abs(y(0)-y(o.net))}" fill="${o.net<0?'var(--danger)':'var(--good)'}" opacity=".75" rx="2"/>`).join('')+
-   `<polyline points="${yrs.map((o,i)=>`${x(i)},${y(o.cum)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3"/>`+yrs.map((o,i)=>`<circle cx="${x(i)}" cy="${y(o.cum)}" r="3.5" fill="var(--accent)"/>`).join('')+
-   yrs.map((o,i)=>(W<520&&i%2)?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle">N${i+1}</text>`).join('')+
-   `<text x="${m.l+4}" y="${m.t-4}">${W<520?'triệu đ · cột: từng năm · đường: cộng dồn':'triệu đ · cột: lãi từng năm · đường vàng: cộng dồn'}</text>`});
+   ms.map((o,i)=>(o.rev?`<rect x="${x(i)-bw*.32}" y="${y(o.rev)}" width="${bw*.64}" height="${y(0)-y(o.rev)}" fill="var(--good)" opacity=".75" rx="2"/>`:'')+`<rect x="${x(i)-bw*.32}" y="${y(0)}" width="${bw*.64}" height="${y(-o.cost)-y(0)}" fill="var(--danger)" opacity=".6" rx="2"/>`).join('')+
+   `<polyline points="${ms.map((o,i)=>`${x(i)},${y(o.cum)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3"/>`+ms.map((o,i)=>`<circle cx="${x(i)}" cy="${y(o.cum)}" r="3.5" fill="var(--accent)"/>`).join('')+
+   ms.map((o,i)=>(W<520&&i%2)?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle">T${o.m}</text>`).join('')+
+   `<text x="${m.l+4}" y="${m.t-4}">${W<520?'triệu đồng':'triệu đ · cột xanh: thu · cột đỏ: chi · đường vàng: cộng dồn'}</text>`});
  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{sc=+b.dataset.sc;document.querySelectorAll('[data-sc]').forEach(o=>o.setAttribute('aria-pressed',o===b));drawCash()});
  function fillW(){const f=$('#wForm');f.pond_m3.value=G.water.pond_m3||'';f.pond_area.value=G.water.pond_area||'';f.well.value=G.water.well??'';f.soil.value=G.water.soil||'do'}
  function bind(){
