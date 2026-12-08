@@ -446,8 +446,9 @@ async function load(manual){
  const sy=scrollY;resetCharts();const gp=render(D,P);scrollTo(0,sy);
  if(manual){
   setSt('wx',rw.status!=='fulfilled'?'err':wxNew&&lastD?'ok':'same',rw.status!=='fulfilled'?'lỗi, giữ số cũ':`${wxNew&&lastD?'có số mới':'đã mới nhất'}, ${D.live?'điện thoại tự lấy lúc':'chạy lúc'} ${stamp(D.generated_at)}`);
-  const pd=P.rows.map(r=>r.date).sort().at(-1);
-  setSt('pr',rp.status!=='fulfilled'?'err':prNew&&lastP?'ok':'same',rp.status!=='fulfilled'?'lỗi, giữ số cũ':`${prNew&&lastP?'có giá mới':'đã mới nhất'}, giá ngày ${dl(pd)}`);
+  const cut=addD(vnToday(),-3),old=P.rows.filter(r=>r.id!=='dien_sh').sort((a,b)=>a.date.localeCompare(b.date)),stale=old.filter(r=>r.date<cut);
+  const pTxt=stale.length?`còn ${stale.length} mục cũ hơn 3 ngày (giá cũ nhất ${dl(old[0].date)}: ${old[0].item})`:`mục cũ nhất ${dl(old[0].date)}`;
+  setSt('pr',rp.status!=='fulfilled'?'err':stale.length?'same':prNew&&lastP?'ok':'same',rp.status!=='fulfilled'?'lỗi, giữ số cũ':`${prNew&&lastP?'có giá mới':'đã mới nhất'}, ${pTxt}`);
   const gs=$('#gsave');if(gs)gs.innerHTML='<span class="chip"><span class="ring"></span>đang cập nhật…</span>'}
  lastD=D;lastP=P;
  const g=await gp;
