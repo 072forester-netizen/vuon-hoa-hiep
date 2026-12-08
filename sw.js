@@ -1,6 +1,6 @@
 // Vườn Hòa Hiệp: chạy khi mất mạng. Trang và số liệu: lấy mạng trước, mất mạng thì dùng bản đã lưu.
-const C = 'vhh-v1';
-const SHELL = ['./', 'index.html', 'data/web.json', 'data/prices.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+const C = 'vhh-v2';
+const SHELL = ['./', 'index.html', 'data/web.json', 'data/prices.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'qr.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
