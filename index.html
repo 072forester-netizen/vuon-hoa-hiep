@@ -423,14 +423,19 @@ async function liveWx(D){
   spray:{date:sd,label:dlab(sd),hours:hs,good:blocks(['tot']),fair:blocks(['tot','tam'])},daily:dd,stats,
   sources:{...D.sources,hourly:'Open-Meteo Forecast (điện thoại tự lấy khi số liệu trên web cũ hơn 3 giờ)',daily:daily?D.sources.daily+' (điện thoại tự lấy)':D.sources.daily}}}
 let lastD=null,lastP=null,busy=false,hideT=null;
+const PAGES='https://072forester-netizen.github.io/vuon-hoa-hiep/';
 const getJ=(f,fresh)=>fetch(f,fresh?{cache:'no-store'}:{}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
 async function load(manual){
  if(busy)return;busy=true;clearTimeout(hideT);
  const b=$('#rf'),b2=$('#rf2');b.disabled=b2.disabled=true;b.classList.add('spin');b2.classList.add('spin');
  if(manual){Object.keys(sync).forEach(k=>delete sync[k]);setSt('wx','run','đang cập nhật…');setSt('pr','run','đang cập nhật…');setSt('gd','run','đang cập nhật…');
   const gs=$('#gsave');if(gs)gs.innerHTML='<span class="chip"><span class="ring"></span>đang cập nhật…</span>'}
- const [rw,rp]=await Promise.allSettled([getJ('data/web.json',manual),getJ('data/prices.json',manual)]);
- let D=rw.status==='fulfilled'?rw.value:lastD;const P=rp.status==='fulfilled'?rp.value:lastP;
+ const pg=!/github\.io$/.test(location.hostname),gx=f=>pg?fetch(PAGES+f,{cache:'no-store',signal:AbortSignal.timeout?.(8000)}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+ const [rw,rp,xw,xp]=await Promise.allSettled([getJ('data/web.json',manual),getJ('data/prices.json',manual),gx('data/web.json'),gx('data/prices.json')]);
+ const v=r=>r.status==='fulfilled'?r.value:null,pk=P=>P?[...(P.rows||[]).map(r=>r.date),...(P.pepper||[]).map(x=>x[0])].sort().at(-1)||'':'';
+ // bản claude.ai: GitHub Actions cập nhật giá và thời tiết trên GitHub Pages 3 lần/ngày, lấy bản nào mới hơn
+ let D=v(rw)||lastD,P=v(rp)||lastP;const XW=v(xw),XP=v(xp);
+ if(XW?.generated_iso&&(!D||XW.generated_iso>D.generated_iso))D=XW;if(XP?.rows&&(!P||pk(XP)>pk(P)))P=XP;
  if(D&&lastD?.live&&lastD.generated_iso>D.generated_iso&&(Date.now()-new Date(lastD.generated_iso))/36e5<1)D=lastD;
  const needLive=D&&!D.live&&(Date.now()-new Date(D.generated_iso))/36e5>=3;
  if(!D||!P){$('#app').innerHTML=`<p class="loading">Không tải được số liệu (${esc((rw.reason||rp.reason||{}).message||'')}). Bấm "Cập nhật" để thử lại.</p>`;
@@ -1008,10 +1013,14 @@ ${tb('5. Công việc khác (tưới, tỉa cành, làm cỏ, thuê công…)',[
   const f=$('#hsf'),get=()=>{const o={name:f.owner.value.trim(),code:f.code.value.trim(),addr:f.addr.value.trim(),phone:f.phone.value.trim(),from:f.from.value,to:f.to.value};G.profile={name:o.name,code:o.code,addr:o.addr,phone:o.phone};save();return o};
   $('#hsX').onclick=()=>{$('#hsForm').innerHTML=''};
   $('#hsSave').onclick=async()=>{const o=get();if(await saveAny(`nhat-ky-canh-tac-${o.to}.html`,hsHtml(o),'text/html',$('#hsMsg')))$('#hsMsg').textContent='Đã tạo tệp. Mở tệp bằng Chrome rồi bấm "In / Lưu PDF".'};
-  f.onsubmit=e=>{e.preventDefault();const o=get(),html=hsHtml(o);
+  f.onsubmit=async e=>{e.preventDefault();const o=get(),html=hsHtml(o),m=$('#hsMsg'),boxed=window.top!==window,phone=matchMedia('(pointer:coarse)').matches;
+   const fileOut=async()=>{if(await saveAny(`nhat-ky-canh-tac-${o.to}.html`,html,'text/html',m))m.textContent='Máy này không mở được hộp in ngay trên trang. Đã tạo tệp hồ sơ: mở tệp bằng Chrome rồi bấm "In / Lưu PDF".'};
+   if(boxed||phone){let w=null;try{w=window.open('','_blank')}catch(err){}
+    if(w&&w.document){try{w.document.open();w.document.write(html);w.document.close();m.textContent='Đã mở hồ sơ ở tab mới. Bấm "In / Lưu PDF" ở đầu trang đó, chọn "Lưu dưới dạng PDF".';return}catch(err){try{w.close()}catch(e2){}}}
+    await fileOut();return}
    try{const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const dd=fr.contentWindow.document;dd.open();dd.write(html);dd.close();
-    setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();$('#hsMsg').textContent='Chọn "Lưu dưới dạng PDF" ở hộp in. Không thấy hộp in thì bấm "Tải tệp hồ sơ".'}catch(err){$('#hsMsg').textContent='Máy này không mở được hộp in: bấm "Tải tệp hồ sơ".'}setTimeout(()=>fr.remove(),60000)},300)}
-   catch(err){$('#hsMsg').textContent='Máy này không mở được hộp in: bấm "Tải tệp hồ sơ".'}};
+    setTimeout(async()=>{try{fr.contentWindow.focus();fr.contentWindow.print();m.textContent='Chọn "Lưu dưới dạng PDF" ở hộp in. Không thấy hộp in thì bấm "Tải tệp hồ sơ".'}catch(err){await fileOut()}setTimeout(()=>fr.remove(),60000)},300)}
+   catch(err){await fileOut()}};
   f.owner.focus();$('#hsForm').scrollIntoView({behavior:'smooth',block:'start'})};
  // ---- ghi nhật ký bằng giọng nói (Web Speech, tiếng Việt)
  const parseVoice=raw=>{let t=' '+raw.toLowerCase().replace(/(\d)\.(\d{3})/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2')+' ',cost=0;const n=x=>parseFloat(x);
@@ -1030,14 +1039,20 @@ ${tb('5. Công việc khác (tưới, tỉa cành, làm cỏ, thuê công…)',[
   const td=vnToday(),date=/hôm kia/.test(lc)?addD(td,-2):/hôm qua/.test(lc)?addD(td,-1):td;
   return{date,act,item,qty,unit:unit||undefined,cost,lot:lot?lot.id:(G.lots.length===1?G.lots[0].id:''),note:raw.trim().slice(0,120)}};
  {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,vb=$('#voiceLog');
-  if(SR&&vb){vb.hidden=false;let rec=null;const lbl=vb.querySelector('span');
+  const typeIt=why=>{openLog();const n=document.querySelector('#logForm [name=note]');$('#logMsg').textContent=why+' Bấm vào ô Ghi chú rồi bấm biểu tượng micro trên bàn phím điện thoại để nói, máy sẽ tự gõ chữ.';$('#logForm').scrollIntoView({behavior:'smooth',block:'start'});if(n)setTimeout(()=>n.focus(),400)};
+  if(vb){vb.hidden=false;let rec=null,got=false,began=false,wd=0;const lbl=vb.querySelector('span'),off=()=>{rec=null;clearTimeout(wd);lbl.textContent='Nói để ghi';vb.classList.remove('on')};
    vb.onclick=()=>{if(rec){rec.stop();return}
-    rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.maxAlternatives=1;lbl.textContent='Đang nghe… bấm để dừng';vb.classList.add('on');
+    if(!SR||window.top!==window){typeIt(SR?'Trong khung này máy không cho trang dùng micro.':'Trình duyệt này chưa hỗ trợ nói để ghi.');return}
+    got=false;began=false;rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.maxAlternatives=1;lbl.textContent='Đang nghe… bấm để dừng';vb.classList.add('on');
     $('#logMsg').textContent='Nói ví dụ: "hôm nay bón 2 bao NPK 20-20-15 lô sầu riêng hết 1 triệu rưỡi".';
-    rec.onresult=e=>{const txt=e.results[0][0].transcript,v=parseVoice(txt);openLog(v);$('#logMsg').textContent=`Đã nghe: “${txt}”. Xem lại các ô rồi bấm "Lưu ghi chép".`;$('#logForm').scrollIntoView({behavior:'smooth',block:'start'})};
-    rec.onerror=e=>{$('#logMsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Máy chưa cho trang dùng micro. Cho phép micro trong cài đặt trình duyệt rồi thử lại.':e.error==='no-speech'?'Chưa nghe thấy gì. Bấm lại rồi nói gần máy hơn.':'Không nhận được giọng nói ('+e.error+'). Bấm "Ghi việc" để gõ tay.'};
-    rec.onend=()=>{rec=null;lbl.textContent='Nói để ghi';vb.classList.remove('on')};
-    try{rec.start()}catch(err){rec=null;lbl.textContent='Nói để ghi';vb.classList.remove('on')}}}}
+    rec.onstart=()=>{began=true};
+    rec.onresult=e=>{got=true;const txt=e.results[0][0].transcript,v=parseVoice(txt);openLog(v);$('#logMsg').textContent=`Đã nghe: “${txt}”. Xem lại các ô rồi bấm "Lưu ghi chép".`;$('#logForm').scrollIntoView({behavior:'smooth',block:'start'})};
+    rec.onerror=e=>{got=true;const r=rec;off();try{r.abort()}catch(x){}
+     if(e.error==='no-speech'){$('#logMsg').textContent='Chưa nghe thấy gì. Bấm lại rồi nói gần máy hơn.';return}
+     typeIt(e.error==='not-allowed'||e.error==='service-not-allowed'?'Máy chưa cho trang dùng micro (hoặc ứng dụng như Zalo chặn micro).':e.error==='network'?'Nói để ghi cần mạng.':'Không nhận được giọng nói ('+e.error+').')};
+    rec.onend=()=>{const was=began;off();if(!got)typeIt(was?'Chưa nhận được câu nói.':'Máy hoặc ứng dụng này không cho nghe giọng nói.')};
+    wd=setTimeout(()=>{if(rec&&!began){const r=rec;got=true;off();try{r.abort()}catch(x){}typeIt('Máy hoặc ứng dụng này không cho nghe giọng nói.')}},4000);
+    try{rec.start()}catch(err){got=true;off();typeIt('Máy hoặc ứng dụng này không cho nghe giọng nói.')}}}}
 
  $('#csv').onclick=async()=>{if(!G.log.length){$('#logMsg').textContent='Chưa có ghi chép để tải.';return}
   const fn=`nhat-ky-vuon-${vnToday()}.csv`;let dlc=null;try{dlc=await withTO(window.claude?.use?.('downloads'),3000)}catch(e){}

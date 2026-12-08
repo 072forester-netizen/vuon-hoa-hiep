@@ -1,6 +1,6 @@
-# Tự cập nhật thời tiết cho Vườn Hòa Hiệp: 3 lần/ngày, máy tính tắt vẫn chạy.
+# Tự cập nhật thời tiết và giá tiêu (giatieu.com) cho Vườn Hòa Hiệp: 3 lần/ngày, máy tính tắt vẫn chạy.
 # Giờ VN 05:30, 11:30, 17:30 (= 22:30, 04:30, 10:30 UTC). GitHub có thể chạy trễ vài phút đến vài chục phút.
-name: Cập nhật thời tiết
+name: Cập nhật thời tiết và giá tiêu
 on:
   schedule:
     - cron: '30 22,4,10 * * *'
@@ -21,12 +21,16 @@ jobs:
           node-version: 24
       - name: Lấy số liệu thời tiết
         run: node scripts/build_data.mjs
+        continue-on-error: true
+      - name: Lấy giá tiêu giatieu.com
+        run: node scripts/fetch_pepper.mjs
+        continue-on-error: true
       - name: Đăng nếu có thay đổi
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/web.json
+          git add data/web.json data/prices.json
           if git diff --cached --quiet; then echo 'Không đổi'; exit 0; fi
-          git commit -q -m "Thời tiết $(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M')"
+          git commit -q -m "Thời tiết, giá tiêu $(TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M')"
           git pull -q --rebase origin main
           git push -q origin HEAD:main
