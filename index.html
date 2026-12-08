@@ -133,9 +133,10 @@ html.big{--fs:1.18}html.big body{word-spacing:.12em}
 .wxmore dt{color:var(--band-muted)}.wxmore dd{margin:0;font-weight:600}.wxmore small{font-weight:400;color:var(--band-muted)}
 .stale{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:var(--r-sm);background:#E9C77F24;color:#F6E2B5;font-size:calc(15px*var(--fs,1))}
 .stale svg{flex:none;width:20px;height:20px;color:#E9C77F;margin-top:1px}
-.hr .hh{display:block}.hr .sy{display:block;font-size:calc(15px*var(--fs,1));line-height:1.1;font-weight:700}
-.legend i{font-style:normal;color:#0F1A15;font-size:10px;line-height:12px;text-align:center;font-weight:700;width:14px!important;height:14px!important;line-height:14px}
-.price-mini.old b{opacity:.55;font-weight:500}.price-mini.old .nw{color:#E9C77F}
+.hr .hh{display:block}.hr .sy{display:flex;justify-content:center;height:calc(18px*var(--fs,1));margin:3px 0 1px}.hr .sy svg{width:calc(18px*var(--fs,1));height:calc(18px*var(--fs,1));stroke-width:2.2}
+.legend i{display:inline-flex!important;align-items:center;justify-content:center;width:18px!important;height:18px!important;color:#0F1A15}.legend i svg{width:13px;height:13px;stroke-width:2.4}
+.price-mini{flex-wrap:wrap}.price-mini>span{min-width:0;flex:1 1 120px}.price-mini b{margin-left:auto}
+.price-mini.old b{opacity:.55;font-weight:500}.oldt{font-style:normal;color:#E9C77F}
 tr.old td{color:var(--muted)}tr.old td small{color:var(--warn)}
 @media(max-width:520px){.wx3{gap:6px}.wx3>div{padding:8px}.wx3 b{font-size:calc(19px*var(--fs,1))}}
 .side{background:#F3EFE314;border:1px solid #F3EFE326;border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -314,7 +315,7 @@ const relDay=s=>{const t=vnToday(),[y,m,d]=t.split('-').map(Number),n=new Date(y
 const stamp=s=>{const [d,t]=s.split(' ');return d===vnToday()?`${t} hôm nay`:`${t} ${dl(d)}`};
 function tick(){const p=vnParts();$('#nDate').textContent=dl(`${p.year}-${p.month}-${p.day}`);$('#nClock').textContent=`${p.hour}:${p.minute}:${p.second}`}
 tick();setInterval(tick,1000);
-const ic={warn:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.4 8 9S5 13 5 15a7 7 0 0 0 7 7Z"/>',q:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const ic={ok:'<circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.7 2.7L16 9.8"/>',no:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',warn:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.4 8 9S5 13 5 15a7 7 0 0 0 7 7Z"/>',q:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const svgI=(p,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
 const tabs=[['hom-nay','Hôm nay','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
 ['vuon','Vườn','<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>'],
@@ -404,7 +405,7 @@ function render(D,P){
   $('#mini .dot').style.background=fc;
   $('#mT').parentElement.title=ageH<3?`${tC(D.now.temp)} lúc ${stamp(D.generated_at)}`:`Cao / thấp hôm nay · số liệu lúc ${stamp(D.generated_at)}`;
   $("#mT").innerHTML=(ageH<3||!td?tC(D.now.temp):`${tC(td.tmax)}<small>/${tC(td.tmin)}</small>`).replace(/°C/g,"°")}
- const stale=ageH>=12?`<p class="stale">${svgI(ic.warn)}<span>Số liệu thời tiết lúc ${esc(stamp(D.generated_at))}, cách đây ${Math.round(ageH)} giờ. Bấm nút cập nhật ↻ để lấy bản mới.</span></p>`:'';
+ const stale=ageH>=12?`<p class="stale">${svgI(ic.warn)}<span>Số liệu thời tiết lúc ${esc(stamp(D.generated_at))}, cách đây ${Math.round(ageH)} giờ. Bấm “Cập nhật” để lấy bản mới.</span></p>`:'';
  const pOld=r=>r&&(Date.now()-new Date(r.date+'T12:00:00+07:00').getTime())/864e5>14;
  const sp=D.spray,day0=D.daily.find(x=>x.date===sp.date)||D.daily[0];
  const rain7=D.daily.slice(0,7).reduce((s,x)=>s+(x.rain||0),0),et7=D.daily.slice(0,7).reduce((s,x)=>s+(x.et0||0),0);
@@ -441,8 +442,8 @@ function render(D,P){
    </details>
    <div class="spray">
     <h3>Giờ phun thuốc ${dl(sp.date)}</h3>
-    <div class="hours">${sp.hours.map(h=>{const lb={tot:'Tốt',tam:'Tạm được',khong:'Không nên',qua:'Đã qua'}[h.spray]||'';return `<div class="hr s-${h.spray}" title="${h.hour}:00 · ${esc(h.why)}" aria-label="${h.hour} giờ: ${lb}"><span class="hh">${h.hour}h</span><span class="sy" aria-hidden="true">${{tot:'✓',tam:'!',khong:'✕',qua:'–'}[h.spray]||''}</span><small>${esc(h.spray==='qua'?'qua':h.why.split(',')[0])}</small></div>`}).join('')}</div>
-    <div class="legend"><span><i class="s-tot">✓</i>Tốt</span><span><i class="s-tam">!</i>Tạm được</span><span><i class="s-khong">✕</i>Không nên</span></div>
+    <div class="hours">${sp.hours.map(h=>{const lb={tot:'Tốt',tam:'Tạm được',khong:'Không nên',qua:'Đã qua'}[h.spray]||'';return `<div class="hr s-${h.spray}" title="${h.hour}:00 · ${esc(h.why)}" aria-label="${h.hour} giờ: ${lb}"><span class="hh">${h.hour}h</span><span class="sy" aria-hidden="true">${h.spray==='qua'?'':svgI({tot:ic.ok,tam:ic.warn,khong:ic.no}[h.spray]||'')}</span><small>${esc(h.spray==='qua'?'qua':h.why.split(',')[0])}</small></div>`}).join('')}</div>
+    <div class="legend"><span><i class="s-tot">${svgI(ic.ok)}</i>Tốt</span><span><i class="s-tam">${svgI(ic.warn)}</i>Tạm được</span><span><i class="s-khong">${svgI(ic.no)}</i>Không nên</span></div>
     <p class="best">${sp.good.length?`Khung tốt: <b>${esc(sp.good.join(', '))}</b>.`:sp.fair.length?`Tạm được: <b>${esc(sp.fair.join(', '))}</b>; nếu phun, chọn giờ gió dịu nhất.`:'Cả ngày không đạt chuẩn phun.'}</p>
    </div>
   </div>
@@ -450,8 +451,8 @@ function render(D,P){
    <h3 style="font-family:inherit;font-size:calc(16px*var(--fs,1))">Cảnh báo</h3>
    ${alerts.map(a=>`<div class="alert ${a[0]}">${svgI(a[1])}<p>${a[2]}</p></div>`).join('')}
    <div id="gsum"></div>
-   <div class="price-mini${pOld(pT)?' old':''}"><span>Tiêu xô<br><span>${esc(pT.where)}, <span class="nw">${pOld(pT)?'giá cũ · ':''}${esc(dl(pT.date))}</span></span></span><b>${price(pT)} đ</b></div>
-   <div class="price-mini${pOld(pS)?' old':''}"><span>Sầu riêng Thái<br><span>${esc(pS.where)}, <span class="nw">${pOld(pS)?'giá cũ · ':''}${esc(dl(pS.date))}</span></span></span><b>${price(pS)} đ</b></div>
+   <div class="price-mini${pOld(pT)?' old':''}"><span>Tiêu xô<br><span>${esc(pT.where)}, ${pOld(pT)?'<em class="oldt">giá cũ</em> ':''}<span class="nw">${esc(dl(pT.date))}</span></span></span><b>${price(pT)} đ</b></div>
+   <div class="price-mini${pOld(pS)?' old':''}"><span>Sầu riêng Thái<br><span>${esc(pS.where)}, ${pOld(pS)?'<em class="oldt">giá cũ</em> ':''}<span class="nw">${esc(dl(pS.date))}</span></span></span><b>${price(pS)} đ</b></div>
   </aside>
  </div></div>
  <div class="wrap sec"><div class="grid g2">
