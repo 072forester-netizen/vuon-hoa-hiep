@@ -232,6 +232,7 @@ ul{padding-left:20px;margin:0}
 .fm2{display:block;font-size:calc(13px*var(--fs,1));color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .fl{margin-bottom:6px}
 .fy summary{cursor:pointer;font-size:calc(15px*var(--fs,1));font-weight:600;padding:6px 0;min-height:40px;display:flex;align-items:center}
+.nw2{white-space:nowrap}.fy td.n{padding-left:4px}
 .fmo{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.fmo svg{width:16px;height:16px;color:var(--good);flex:none}
 #logForm{scroll-margin-top:76px}
 .galert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);margin-bottom:8px;font-size:calc(16px*var(--fs,1));border:1px solid}
@@ -525,7 +526,7 @@ function render(D,P){
  <div class="card" style="margin-top:12px">
   <div class="head"><h2>Lịch bón phân</h2></div>
   <div id="fert"></div>
-  <p class="src">Mức tham khảo cho vườn bình thường, chưa xét đất và năng suất; lượng kg theo tuổi cây là ước tính của trang. Thứ tự đợt và loại NPK sầu riêng theo <a href="https://daklakafiqad.gov.vn/Uploads/Content/2025/SR%20Kinh%20doanh%202025%20dong%20dau.pdf">tài liệu kỹ thuật sầu riêng kinh doanh 2025 (Đắk Lắk)</a>; tiêu 0,8–1,2 kg NPK/trụ/năm chia 4 lần trong mùa mưa. Bón theo nhãn bao phân và cán bộ khuyến nông xã. Cây đang bệnh thì trị bệnh xong mới bón. Đợt có dấu tích tròn là tháng đó đã ghi "Bón phân" trong Nhật ký.</p>
+  <p class="src">Sầu riêng: lượng N, P₂O₅, K₂O mỗi năm và tỷ lệ từng lần bón theo <a href="https://khuyennong.lamdong.gov.vn/UpLoaded/files/2025/STHDKT%20canh%20tac%20sau%20rieng.pdf">Sổ tay canh tác sầu riêng theo VietGAP</a> của Cục Trồng trọt, Bộ NN&amp;PTNT (bảng 1 và 2), lấy mức giữa; cây 5–12 năm tăng dần theo tuổi. Đổi ra phân đơn: urê 46% N, lân super 16% P₂O₅, kali đỏ 60% K₂O; dùng NPK thì quy theo hàm lượng in trên bao. Tháng ghi trong lịch là lúc thường gặp ở Hòa Hiệp; bón theo giai đoạn thật của cây (đọt già, hoa nhú, đậu quả). Tiêu: ước tính 0,8–1,2 kg NPK/trụ/năm chia 4 lần trong mùa mưa. Cây đang bệnh thì trị xong mới bón. Lần bón có dấu tích tròn là đã ghi "Bón phân" trong Nhật ký.</p>
  </div>
  <div class="card" style="margin-top:12px">
   <div class="head"><h2>Nhật ký vườn</h2><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="addLog">Ghi việc</button><button type="button" class="btn q sm" id="csv">Tải file</button><button type="button" class="btn q sm" id="copyLog">Sao chép</button></div></div>
@@ -690,23 +691,25 @@ const EXAMPLE={lots:[{id:'l1',name:'Lô sầu riêng',crop:'saurieng',variety:'M
 const num=(v,d=0)=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:d};
 const dec=(v,k=1)=>String(+v.toFixed(k)).replace('.',',');
 const ACT={bon:['Bón phân','var(--accent)'],phun:['Phun thuốc','var(--danger)'],tuoi:['Tưới','var(--info)'],tia:['Tỉa cành, làm cỏ','var(--good)'],thu:['Thu hoạch','var(--durian)'],cong:['Thuê công','var(--warn)'],khac:['Chi khác','var(--muted)']};
-// lịch bón phân: s = phần NPK cả năm của đợt; đợt đầu kèm hữu cơ + vôi
+// lịch bón phân. Sầu riêng: Sổ tay VietGAP sầu riêng, Cục Trồng trọt (bảng 1–2); tiêu: ước tính
+const PH3=(N,P,K)=>[['Urê',N/.46],['Lân',P/.16],['Kali',K/.6]].filter(x=>x[1]>0);
+const SR_KT=[[6,250,150,150,'10–20'],[4,375,250,250,'10–20'],[4,525,350,425,'20–25'],[4,800,450,650,'25–30']];
+const SR_KD=[[8,'Sau thu hoạch, lần 1',12,8,5,'Bón ngay sau khi hái xong. Cùng lúc rải hết vôi và phân chuồng của năm.'],[9,'Cơi đọt 1 già',12,8,5,'Đợt sau thu hoạch, lần 2.'],[10,'Cơi đọt 2 già',12,8,5,'Đợt sau thu hoạch, lần 3.'],
+ [11,'Tạo mầm hoa',8,40,21,'Khi cơi đọt 3 được 3 tuần tuổi. Phun thêm phân lá nhiều lân, kali (MKP, KNO₃, 10-60-10).'],[12,'Ra hoa, lần 1',12,8,5,'Khi hoa nhú mắt cua, dài 0,5–1 cm. Bón thêm 20% phân hữu cơ.'],[12,'Ra hoa, lần 2',12,8,5,'14 ngày sau lần 1.'],[1,'Ra hoa, lần 3',6,2,20,'Trước khi hoa trổ 10 ngày.'],
+ [2,'Nuôi quả, lần 1',6,2,7,'2 tuần sau đậu quả. Bón thêm 20% phân hữu cơ.'],[2,'Nuôi quả, lần 2',12,8,5,'4 tuần sau đậu quả.'],[3,'Nuôi quả, lần 3',8,8,9,'6 tuần sau đậu quả.'],[4,'Trước thu hoạch',0,0,13,'3–4 tuần trước khi hái. Chỉ bón kali.']];
 const FERT={
- saurieng:{npk:a=>a<1?.4:a<2?.8:a<3?1.5:a<4?2.2:Math.min(6,3+(a-4)*.5),hc:a=>Math.min(30,Math.max(5,5*Math.ceil(a))),vo:1,
-  kt:{ms:[5,7,9,11],p:'NPK 20-20-15',why:'Cây non: bón ít, nhiều lần trong mùa mưa cho lớn tán.'},
-  kd:[{m:8,t:'Phục hồi sau thu',p:'NPK 20-10-10',s:.2,why:'Rải hữu cơ và vôi trước, 2 tuần sau bón NPK để cây ra rễ, ra đọt.'},
-   {m:9,t:'Nuôi đọt lá lần 2',p:'NPK 20-10-10',s:.2,why:'Bón khoảng 15 ngày sau đợt trước.'},
-   {m:10,t:'Phân hóa mầm hoa',p:'NPK 8-24-24',s:.15,why:'Bón khi bộ lá thứ hai đã già, trước khi xiết nước.'},
-   {m:1,t:'Nuôi bông',p:'NPK 20-10-10',s:.1,why:'Bón khi hoa dài 2–3 cm.'},
-   {m:3,t:'Nuôi trái lần 1',p:'NPK 15-15-15',s:.15,why:'Trái khoảng 40 ngày tuổi; chia 2 lần cách 15 ngày.'},
-   {m:4,t:'Nuôi trái lần 2',p:'NPK 12-12-17',s:.15,why:'Trái 70–75 ngày tuổi; chia 2 lần cách 15 ngày.'},
-   {m:5,t:'Chắc cơm, lên màu',p:'Kali trắng (K₂SO₄)',s:.05,why:'Trái từ 90 ngày tuổi.'}]},
- tieu:{npk:a=>a<1?.25:a<2?.5:Math.min(1.2,.8+(a-2)*.1),hc:a=>a<2?5:10,vo:.5,
-  kt:{ms:[5,7,9,11],p:'NPK 16-16-8',why:'Dây non: bón ít, nhiều lần trong mùa mưa.'},
-  kd:[{m:3,t:'Phục hồi sau thu',p:'NPK 20-20-15',s:.25,why:'Rải hữu cơ và vôi quanh gốc, xới nhẹ, rồi bón NPK.'},
-   {m:5,t:'Đầu mùa mưa, ra hoa',p:'NPK 16-16-8',s:.25,why:'Bón khi đất đã đủ ẩm sau các trận mưa đầu.'},
-   {m:7,t:'Giữa mùa mưa, nuôi trái',p:'NPK 15-15-15',s:.25,why:'Trái đang lớn.'},
-   {m:9,t:'Cuối mùa mưa, chắc hạt',p:'NPK 12-12-17',s:.25,why:'Loại có trung vi lượng; bón trước khi hết mưa.'}]}};
+ saurieng:{plan(a){
+  if(a<4){const y=Math.min(3,Math.max(0,Math.floor(a))),[n,N,P,K,hc]=SR_KT[y],ms=n===6?[5,6,7,8,9,10]:[5,7,9,11];
+   return{kt:1,sum:`Năm thứ ${y+1}: ${N} g N, ${P} g P₂O₅, ${K} g K₂O mỗi cây, chia ${n} lần`,org:`Đầu mùa mưa (tháng 5): ${hc} kg phân chuồng hoai (hoặc 3–5 kg hữu cơ vi sinh) và 0,5–1 kg vôi mỗi cây.`,orgM:5,
+    rows:ms.map((m,i)=>({m,t:`Bón thúc lần ${i+1}`,why:i===0?'Bón khi cây ra đọt non; có thể pha phân vào nước tưới gốc.':'Xới nhẹ quanh gốc, bón rồi tưới nước.',parts:PH3(N/n,P/n,K/n)}))}}
+  const t=Math.min(1,Math.max(0,(a-4)/8)),N=1400+200*t,P=1200+200*t,K=1700+300*t;
+  return{kt:0,sum:`Cả năm: ${fmt(Math.round(N))} g N, ${fmt(Math.round(P))} g P₂O₅, ${fmt(Math.round(K))} g K₂O mỗi cây`,org:'Sau thu hoạch: 50–100 kg phân chuồng hoai (bón hết một lần) và 2–4 kg vôi mỗi cây; đất pH trên 6,5 thì không bón vôi. Nếu dùng phân hữu cơ chế biến 12–20 kg/cây/năm thì chia 60% sau thu, 20% lúc ra hoa, 20% lúc nuôi quả.',orgM:8,
+   rows:SR_KD.map(([m,t,n,p,k,why])=>({m,t,why,parts:PH3(N*n/100,P*p/100,K*k/100)}))}}},
+ tieu:{est:1,plan(a){const kt=a<2,yr=a<1?.25:a<2?.5:Math.min(1.2,.8+(a-2)*.1);
+  const R=kt?[5,7,9,11].map((m,i)=>({m,t:`Bón thúc lần ${i+1}`,p:'NPK 16-16-8',why:'Dây non: bón ít, nhiều lần trong mùa mưa.'}))
+   :[{m:3,t:'Phục hồi sau thu',p:'NPK 20-20-15',why:'Rải hữu cơ và vôi quanh gốc, xới nhẹ, rồi bón NPK.'},{m:5,t:'Đầu mùa mưa, ra hoa',p:'NPK 16-16-8',why:'Bón khi đất đã đủ ẩm sau các trận mưa đầu.'},{m:7,t:'Giữa mùa mưa, nuôi trái',p:'NPK 15-15-15',why:'Trái đang lớn.'},{m:9,t:'Cuối mùa mưa, chắc hạt',p:'NPK 12-12-17',why:'Loại có trung vi lượng; bón trước khi hết mưa.'}];
+  return{kt,sum:`Khoảng ${dec(yr)} kg NPK mỗi trụ một năm (ước tính)`,org:`${kt?'Đầu mùa mưa (tháng 5)':'Sau thu hoạch (tháng 3)'}: ${kt?5:10} kg phân hữu cơ hoai và 0,5 kg vôi mỗi trụ.`,orgM:kt?5:3,
+   rows:R.map(r=>({m:r.m,t:r.t,why:r.why,parts:[[r.p,yr*250]]}))}}}};
 const UNITS=['kg','lít','ml','g','gói','bao','chai','m³','cây','công'];
 const addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
@@ -769,32 +772,35 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
  let pd=null;
  // ---- lịch bón phân
  const kgS=v=>v>=10?fmt(Math.round(v)):dec(v,v<.1?2:1);
+ const gS=g=>g>=1000?dec(g/1000,1)+' kg':fmt(Math.max(10,Math.round(g/10)*10))+' g';
+ const ptsT=(ps,n,nk)=>ps.map(([k,g])=>`${nk?'':k+' '}${n?kgS(g*n/1000)+' kg':gS(g)}`);
+ const ptsH=(ps,n)=>ptsT(ps,n).map(x=>`<span class="nw2">${x}</span>`).join(' · ');
  function fertPlan(l){const F=FERT[l.crop],c=CROPS[l.crop];if(!F)return null;
-  const kt=l.age<c.ab,yr=F.npk(l.age),trees=calc(l).trees,td=vnToday(),cy=+td.slice(0,4);
-  const rows=(kt?F.kt.ms.map((m,i)=>({m,t:`Bón thúc lần ${i+1}`,p:F.kt.p,s:.25,why:F.kt.why})):F.kd).map((d,i)=>{
-   const kg=yr*d.s,y=d.m<=mNow?cy:cy-1,pre=`${y}-${String(d.m).padStart(2,'0')}`;
-   return{...d,kg,tot:kg*trees,hc:i===0?F.hc(l.age):0,vo:i===0?F.vo:0,done:G.log.some(e=>e.act==='bon'&&(e.lot===l.id||!e.lot)&&e.date.startsWith(pre))}});
-  let next=null,k0=0;for(let k=0;k<12&&!next;k++){const m=(mNow-1+k)%12+1,r=rows.find(x=>x.m===m);if(r&&(k>0||!r.done)){next=r;k0=k}}
+  const P=F.plan(l.age),trees=calc(l).trees,td=vnToday(),cy=+td.slice(0,4);
+  const rows=P.rows.map((r,i)=>{const y=r.m<=mNow?cy:cy-1,pre=`${y}-${String(r.m).padStart(2,'0')}`,rank=P.rows.slice(0,i).filter(x=>x.m===r.m).length;
+   const cnt=G.log.filter(e=>e.act==='bon'&&(e.lot===l.id||!e.lot)&&e.date.startsWith(pre)).length;
+   return{...r,g:r.parts.reduce((a,x)=>a+x[1],0),done:cnt>rank,org:r.m===P.orgM&&rank===0}});
+  let next=null,k0=0;for(let k=0;k<12&&!next;k++){const m=(mNow-1+k)%12+1,r=rows.find(x=>x.m===m&&(k>0||!x.done));if(r){next=r;k0=k}}
   const pm=(mNow+10)%12+1,late=rows.find(x=>x.m===pm&&!x.done);
   const last=G.log.filter(e=>e.act==='bon'&&(e.lot===l.id||!e.lot)).map(e=>e.date).sort().pop();
-  return{kt,yr,trees,rows,next,k0,late,last}}
+  return{...P,est:F.est,trees,rows,next,k0,late,last}}
  function drawFert(){
   const el=$('#fert');if(!G.lots.length){el.innerHTML='<p class="muted" style="font-size:calc(15px*var(--fs,1))">Thêm lô ở trên để xem lịch bón.</p>';return}
   const td=vnToday();
   el.innerHTML=G.lots.map((l,i)=>{const c=CROPS[l.crop],nm=esc(l.name||c?.n||'Lô'),f=fertPlan(l);
    if(!f)return `<div class="fert"><h3>${nm}</h3><p class="muted">Chưa có lịch bón cho cây ${esc(c?.n||'')}. Hỏi cán bộ khuyến nông xã và ghi mỗi lần bón vào Nhật ký.</p></div>`;
-   const n=f.next,extra=r=>r.hc?`<small>Kèm ${fmt(r.hc)} kg hữu cơ + ${dec(r.vo)} kg vôi mỗi cây</small>`:'';
-   return `<div class="fert"><div class="fhd"><div><h3>${nm}</h3><p class="muted">${c.n} ${dec(l.age)} năm · ${fmt(f.trees)} cây · ${f.kt?'kiến thiết':'kinh doanh'} · khoảng ${dec(f.yr)} kg NPK/cây/năm</p></div>
+   const n=f.next,u=l.crop==='tieu'?'trụ':'cây';
+   return `<div class="fert"><div class="fhd"><div><h3>${nm}</h3><p class="muted">${c.n} ${dec(l.age)} năm · ${fmt(f.trees)} ${u} · ${f.kt?'kiến thiết':'kinh doanh'}<br>${esc(f.sum)}</p></div>
     <button type="button" class="btn sm" data-fb="${i}">Đã bón</button></div>
-    ${n?`<div class="fnext"><span class="fm2">${f.k0===0?'Tháng này':'Đợt tới: tháng '+n.m}</span><b>${esc(n.t)}: ${esc(n.p)}</b>
-     <p>Khoảng <b>${kgS(n.kg)} kg/cây</b>, cả lô <b>${kgS(n.tot)} kg</b>${n.tot>=50?` (≈ ${dec(n.tot/50)} bao 50 kg)`:''}. ${esc(n.why)}</p>${n.hc?`<p>Đợt này rải thêm ${fmt(n.hc)} kg phân hữu cơ hoai và ${dec(n.vo)} kg vôi mỗi cây (cả lô ${fmt(Math.round(n.hc*f.trees))} kg hữu cơ).</p>`:''}</div>`:''}
-    ${f.late?`<div class="galert w">${svgI(ic.warn)}<div><b>Đợt tháng ${f.late.m} chưa ghi</b><span>${esc(f.late.t)}. Nếu đã bón, bấm "Đã bón" rồi sửa ngày cho đúng.</span></div></div>`:''}
+    ${n?`<div class="fnext"><span class="fm2">${f.k0===0?'Tháng này':'Lần tới: tháng '+n.m}</span><b>${esc(n.t)}</b>
+     <p>Mỗi ${u}: <b>${ptsH(n.parts)}</b></p><p>Cả lô: <b>${ptsH(n.parts,f.trees)}</b></p><p class="muted">${esc(n.why)}</p>${n.org?`<p>${esc(f.org)}</p>`:''}</div>`:''}
+    ${f.late?`<div class="galert w">${svgI(ic.warn)}<div><b>Lần bón tháng ${f.late.m} chưa ghi</b><span>${esc(f.late.t)}. Nếu đã bón, bấm "Đã bón" rồi sửa ngày cho đúng.</span></div></div>`:''}
     <p class="muted fl">${f.last?`Lần bón gần nhất: ${dl(f.last)} (${dayDiff(f.last,td)} ngày trước)`:'Chưa ghi lần bón nào trong Nhật ký.'}</p>
-    <details class="fy"><summary>Cả năm (${f.rows.length} đợt)</summary><div class="scroll"><table><thead><tr><th>Tháng</th><th>Đợt và loại phân</th><th class="n">kg/cây</th><th class="n">Cả lô</th></tr></thead><tbody>
-    ${f.rows.slice().sort((a,b)=>((a.m-mNow+12)%12)-((b.m-mNow+12)%12)).map(r=>`<tr${r.m===mNow?' style="font-weight:600"':''}><td><span class="fmo">T${r.m}${r.done?svgI(ic.ok,'aria-label="Đã ghi"'):''}</span></td><td>${esc(r.t)}<small>${esc(r.p)}</small>${extra(r)}</td><td class="n">${kgS(r.kg)}</td><td class="n">${kgS(r.tot)}<small>kg</small></td></tr>`).join('')}
+    <details class="fy"><summary>Cả năm (${f.rows.length} lần bón)</summary><p class="muted" style="margin-bottom:6px">${esc(f.org)}</p><div class="scroll"><table><thead><tr><th>Tháng, lần bón</th><th class="n">Mỗi ${u}</th><th class="n">Cả lô</th></tr></thead><tbody>
+    ${f.rows.map((r,j)=>[r,j]).sort((a,b)=>((a[0].m-mNow+12)%12)-((b[0].m-mNow+12)%12)||a[1]-b[1]).map(([r])=>`<tr${r.m===mNow?' style="font-weight:600"':''}><td><span class="fmo">T${r.m}${r.done?svgI(ic.ok,'aria-label="Đã ghi"'):''}</span> ${esc(r.t)}${r.parts.length===1?`<small>${esc(r.parts[0][0])}</small>`:''}${r.org?'<small>kèm phân hữu cơ, vôi</small>':''}</td><td class="n">${ptsT(r.parts,0,r.parts.length===1).join('<br>')}</td><td class="n">${ptsT(r.parts,f.trees,r.parts.length===1).join('<br>')}</td></tr>`).join('')}
     </tbody></table></div></details></div>`}).join('');
-  document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const l=G.lots[+b.dataset.fb],f=fertPlan(l),r=f&&(f.k0===0?f.next:f.late)||f?.next;
-   openLog(r?{lot:l.id,act:'bon',item:r.p,qty:Math.round(r.tot*10)/10,unit:'kg',note:r.t}:{lot:l.id,act:'bon'});$('#logForm').scrollIntoView({behavior:'smooth',block:'start'})})}
+  document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const l=G.lots[+b.dataset.fb],f=fertPlan(l),r=f&&(f.k0===0?f.next:(f.late||f.next));
+   openLog(r?{lot:l.id,act:'bon',item:r.parts.map(x=>x[0]).join(' + '),qty:Math.round(r.g*f.trees/100)/10,unit:'kg',note:`${r.t}: ${ptsT(r.parts,f.trees).join(', ')}`}:{lot:l.id,act:'bon'});$('#logForm').scrollIntoView({behavior:'smooth',block:'start'})})}
  function draw(){
   const R=G.lots.map(calc),P=pond(R,G.water.well),W=G.water,ws=warnings(R,P);
   $('#galert').innerHTML=ws.map(al).join('');
@@ -804,7 +810,7 @@ function garden(D,S,sp,tasksHead,tasksTail,today,mNow,P){
   const gt=[];R.forEach((r,i)=>{const l=G.lots[i],nm=esc(l.name||r.c.n);
    if(r.f>0&&r.week>0)gt.push([`Tưới ${nm}: ${fmt(Math.round(r.week*r.iv/7))} lít/cây, ${r.iv} ngày/lần`,`${ST[r.st][0]}; cả tuần ${fmt(Math.round(r.week))} lít/cây × ${r.trees} cây ≈ ${dec(r.week*r.trees/1000)} m³.`,'info','Tuần này']);
    else if(r.st==='xiet_nuoc')gt.push([`${nm}: giữ khô gốc, theo dõi mầm hoa`,'Đang xiết nước: chỉ tưới nhẹ khi lá héo rũ quá trưa.','warn','Tuần này']);
-   const f=fertPlan(l);if(f&&f.next&&f.k0===0)gt.push([`Bón phân ${nm}: ${esc(f.next.p)}`,`${esc(f.next.t)}: khoảng ${kgS(f.next.kg)} kg/cây, cả lô ${kgS(f.next.tot)} kg. Bón xong bấm "Đã bón" ở thẻ Lịch bón phân (tab Vườn).`,'good','Tháng này'])});
+   const f=fertPlan(l);if(f&&f.next&&f.k0===0)gt.push([`Bón phân ${nm}: ${esc(f.next.t)}`,`Cả lô: ${ptsT(f.next.parts,f.trees).join(', ')}. Bón xong bấm "Đã bón" ở thẻ Lịch bón phân (tab Vườn).`,'good','Tháng này'])});
   const tl=[...tasksHead,...gt,...tasksTail];
   $('#tasks').innerHTML=tl.map((t,i)=>`<label class="task"><input type="checkbox" id="t${i}"><p>${t[0]}<span class="why">${t[1]}</span></p><span class="pri"><i style="background:var(--${t[2]})"></i>${t[3]}</span></label>`).join('');
   // KPI
