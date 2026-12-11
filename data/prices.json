@@ -56,6 +56,10 @@
   [
    "2026-12-10",
    130000
+  ],
+  [
+   "2026-12-11",
+   130000
   ]
  ],
  "pepper_src": {
@@ -71,8 +75,8 @@
    "low": 130000,
    "high": 130000,
    "unit": "đ/kg",
-   "date": "2026-12-10",
-   "change": "+500",
+   "date": "2026-12-11",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -84,8 +88,8 @@
    "low": 129000,
    "high": 129000,
    "unit": "đ/kg",
-   "date": "2026-12-10",
-   "change": "+1.000",
+   "date": "2026-12-11",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -97,8 +101,8 @@
    "low": 131500,
    "high": 131500,
    "unit": "đ/kg",
-   "date": "2026-12-10",
-   "change": "+500",
+   "date": "2026-12-11",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -107,10 +111,10 @@
    "group": "Nông sản",
    "item": "Hồ tiêu xô",
    "where": "Bình Phước",
-   "low": 129000,
-   "high": 129000,
+   "low": 130000,
+   "high": 130000,
    "unit": "đ/kg",
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "change": "+1.000",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
@@ -123,8 +127,8 @@
    "low": 131500,
    "high": 131500,
    "unit": "đ/kg",
-   "date": "2026-12-10",
-   "change": "+500",
+   "date": "2026-12-11",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
