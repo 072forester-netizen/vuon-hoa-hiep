@@ -68,6 +68,10 @@
   [
    "2026-12-14",
    130500
+  ],
+  [
+   "2026-12-15",
+   130500
   ]
  ],
  "pepper_src": {
@@ -83,8 +87,8 @@
    "low": 130500,
    "high": 130500,
    "unit": "đ/kg",
-   "date": "2026-12-14",
-   "change": "+500",
+   "date": "2026-12-15",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -96,8 +100,8 @@
    "low": 129500,
    "high": 129500,
    "unit": "đ/kg",
-   "date": "2026-12-14",
-   "change": "+500",
+   "date": "2026-12-15",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -109,8 +113,8 @@
    "low": 132000,
    "high": 132000,
    "unit": "đ/kg",
-   "date": "2026-12-14",
-   "change": "+500",
+   "date": "2026-12-15",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -122,8 +126,8 @@
    "low": 130500,
    "high": 130500,
    "unit": "đ/kg",
-   "date": "2026-12-14",
-   "change": "+500",
+   "date": "2026-12-15",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
@@ -135,8 +139,8 @@
    "low": 132000,
    "high": 132000,
    "unit": "đ/kg",
-   "date": "2026-12-14",
-   "change": "+500",
+   "date": "2026-12-15",
+   "change": "không đổi",
    "source": "giatieu.com",
    "url": "https://giatieu.com/gia-tieu-hom-nay/"
   },
